@@ -16,7 +16,7 @@
                 {% if current_user.is_authenticated %}
                 <li class="nav-item">
                     <a class="nav-link text-success" href="#">
-                        Chào {{ current_user.hoTen }}!
+                       Chào {{ current_user.thongTin.ho }} {{ current_user.thongTin.ten }}!
                     </a>
                 </li>
                 <li class="nav-item">

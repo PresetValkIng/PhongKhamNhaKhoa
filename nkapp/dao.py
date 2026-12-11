@@ -1,37 +1,22 @@
-from nkapp.models import DichVu, NhanVien, BenhNhan, LichHen
+from nkapp.models import LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan, UserRoleEnum
 from nkapp import app, db
-from nkapp.models import UserRoleEnum
 import hashlib
 
 
-# 1. Lấy danh sách Dịch Vụ (có hỗ trợ tìm kiếm và phân trang)
 def load_dich_vu(kw=None, page=1):
-    query = db.session.query(DichVu)
+    query = db.session.query(LoaiDichVu)
     if kw:
-        query = query.filter(DichVu.tenDichVu.contains(kw))
+        query = query.filter(LoaiDichVu.tenDichVu.contains(kw))
 
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
     return query.slice(start, start + page_size).all()
 
 
-# 2. Đếm tổng số Dịch Vụ
 def count_dich_vu():
-    return db.session.query(DichVu).count()
+    return db.session.query(LoaiDichVu).count()
 
-# Tao tai khoan
-def add_user(name, username, password, avatar):
-    # 1. Mã hóa mật khẩu
-    hashed_password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
 
-    # 2. Tạo đối tượng NhanVien mới (Mặc định cho họ làm NHASI)
-    u = NhanVien(hoTen=name, taiKhoan=username, matKhau=hashed_password,
-                 vaiTro=UserRoleEnum.NHASI, avatar=avatar)
-    # 3. Lưu vào database
-    db.session.add(u)
-    db.session.commit()
-
-# 3. Hàm kiểm tra đăng nhập
 def authenticate(username, password):
     password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
     return db.session.query(NhanVien).filter(
@@ -40,16 +25,29 @@ def authenticate(username, password):
     ).first()
 
 
-# 4. Lấy thông tin nhân viên bằng ID
 def get_user_by_id(user_id):
     return db.session.query(NhanVien).get(user_id)
 
 
-# 5. Lấy danh sách Bệnh Nhân
-def load_benh_nhan():
-    return db.session.query(BenhNhan).all()
+def add_user(name, username, password, avatar=None):
+    hashed_password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
 
+    # Tách chuỗi "Họ và Tên" thành "Họ" và "Tên" để lưu vào 2 cột
+    parts = name.strip().rsplit(' ', 1)
+    ho = parts[0] if len(parts) > 1 else ''
+    ten = parts[1] if len(parts) > 1 else parts[0]
 
-# 6. Lấy danh sách Lịch Hẹn
-def load_lich_hen():
-    return db.session.query(LichHen).order_by(LichHen.ngayHen.desc()).all()
+    # Bước 1: Tạo Thông tin cá nhân
+    tt = ThongTinCaNhan(ho=ho, ten=ten)
+    db.session.add(tt)
+    db.session.commit()
+
+    # Bước 2: Tạo Tài khoản Nhân viên liên kết với Thông tin cá nhân
+    u = NhanVien(
+        taiKhoan=username,
+        thongTinCaNhan_id=tt.id,  # Lấy id vừa tạo ở trên
+        matKhau=hashed_password,
+        vaiTro=UserRoleEnum.NHASI
+    )
+    db.session.add(u)
+    db.session.commit()

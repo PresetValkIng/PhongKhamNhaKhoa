@@ -1,6 +1,6 @@
 from flask_admin.contrib.sqla import ModelView
 from flask_admin import BaseView, expose, AdminIndexView
-from nkapp.models import NhanVien, BenhNhan, DichVu, LichHen, UserRoleEnum
+from nkapp.models import NhanVien, BenhNhan, LoaiDichVu, PhieuDatLich, PhieuKhamBenh, ThongTinCaNhan, UserRoleEnum
 from flask_admin import Admin
 from nkapp import app, db
 from flask_login import logout_user, current_user
@@ -27,9 +27,11 @@ class LogoutView(AuthenticaBaseView):
         logout_user()
         return redirect('/admin')
 
-# Thêm các bảng quản lý
+# Thêm các bảng mới vào giao diện quản trị
+admin.add_view(AdminModelView(ThongTinCaNhan, db.session, name="Thông Tin Cá Nhân"))
 admin.add_view(AdminModelView(NhanVien, db.session, name="Nhân Viên"))
 admin.add_view(AdminModelView(BenhNhan, db.session, name="Bệnh Nhân"))
-admin.add_view(AdminModelView(DichVu, db.session, name="Dịch Vụ"))
-admin.add_view(AdminModelView(LichHen, db.session, name="Lịch Hẹn"))
+admin.add_view(AdminModelView(LoaiDichVu, db.session, name="Loại Dịch Vụ"))
+admin.add_view(AdminModelView(PhieuDatLich, db.session, name="Lịch Đặt Hẹn"))
+admin.add_view(AdminModelView(PhieuKhamBenh, db.session, name="Phiếu Khám Bệnh"))
 admin.add_view(LogoutView(name='Đăng xuất'))
