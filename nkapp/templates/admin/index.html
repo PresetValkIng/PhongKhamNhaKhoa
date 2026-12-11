@@ -1,0 +1,20 @@
+{% extends 'admin/master.html' %}
+
+{% block body %}
+{% if current_user.is_authenticated %}
+    <div class="row mt-4">
+        <div class="col-12 text-center">
+            <h1 class="text-primary">HỆ THỐNG QUẢN TRỊ NHA KHOA</h1>
+            <hr>
+            <h3>Chào mừng <strong>{{ current_user.hoTen }}</strong> đã quay trở lại!</h3>
+            <p class="text-muted">Vui lòng chọn các mục ở thanh menu bên trái để quản lý Nhân viên, Bệnh nhân, Dịch vụ và Lịch hẹn.</p>
+        </div>
+    </div>
+{% else %}
+    <div class="alert alert-danger mt-4 text-center">
+        <h4>Bạn chưa đăng nhập!</h4>
+        <p>Vui lòng đăng nhập để sử dụng chức năng này.</p>
+        <a href="/login" class="btn btn-primary">Đi đến trang Đăng nhập</a>
+    </div>
+{% endif %}
+{% endblock %}
