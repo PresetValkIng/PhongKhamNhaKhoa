@@ -1,21 +1,21 @@
-from nkapp.models import LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan, UserRoleEnum
-from nkapp import app, db
+from datetime import datetime
 import hashlib
-
+from nkapp import app, db
+from nkapp.models import (
+    LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
+    UserRoleEnum, PhieuDatLich
+)
 
 def load_dich_vu(kw=None, page=1):
     query = db.session.query(LoaiDichVu)
     if kw:
         query = query.filter(LoaiDichVu.tenDichVu.contains(kw))
-
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
     return query.slice(start, start + page_size).all()
 
-
 def count_dich_vu():
     return db.session.query(LoaiDichVu).count()
-
 
 def authenticate(username, password):
     password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
@@ -24,30 +24,55 @@ def authenticate(username, password):
         NhanVien.matKhau == password
     ).first()
 
-
 def get_user_by_id(user_id):
     return db.session.query(NhanVien).get(user_id)
-
 
 def add_user(name, username, password, avatar=None):
     hashed_password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
 
-    # Tách chuỗi "Họ và Tên" thành "Họ" và "Tên" để lưu vào 2 cột
-    parts = name.strip().rsplit(' ', 1)
-    ho = parts[0] if len(parts) > 1 else ''
-    ten = parts[1] if len(parts) > 1 else parts[0]
-
-    # Bước 1: Tạo Thông tin cá nhân
-    tt = ThongTinCaNhan(ho=ho, ten=ten)
+    # 1. Tạo thông tin cá nhân
+    tt = ThongTinCaNhan(hoTen=name.strip()[:150])
     db.session.add(tt)
     db.session.commit()
 
-    # Bước 2: Tạo Tài khoản Nhân viên liên kết với Thông tin cá nhân
+    # 2. Tạo tài khoản đăng nhập (vai trò Bệnh nhân)
     u = NhanVien(
         taiKhoan=username,
-        thongTinCaNhan_id=tt.id,  # Lấy id vừa tạo ở trên
+        thongTinCaNhan_id=tt.id,
         matKhau=hashed_password,
-        vaiTro=UserRoleEnum.NHASI
+        vaiTro=UserRoleEnum.BENHNHAN,
+        avatar=avatar
     )
     db.session.add(u)
+    db.session.commit()
+
+    # 3. Tạo luôn hồ sơ Bệnh nhân để đặt lịch khám
+    bn = BenhNhan(thongTinCaNhan_id=tt.id)
+    db.session.add(bn)
+    db.session.commit()
+
+def get_benh_nhan_by_user(user):
+    return db.session.query(BenhNhan).filter(
+        BenhNhan.thongTinCaNhan_id == user.thongTinCaNhan_id
+    ).first()
+
+def load_lich_hen(user):
+    if user.vaiTro != UserRoleEnum.BENHNHAN:
+        return db.session.query(PhieuDatLich).order_by(PhieuDatLich.ngayHen.desc()).all()
+
+    benh_nhan = get_benh_nhan_by_user(user)
+    if benh_nhan:
+        return db.session.query(PhieuDatLich).filter(
+            PhieuDatLich.benhNhan_id == benh_nhan.id
+        ).order_by(PhieuDatLich.ngayHen.desc()).all()
+    return []
+
+def add_lich_hen(benh_nhan_id, ngay_hen_str, ca_hen):
+    ngay_hen = datetime.strptime(ngay_hen_str, '%Y-%m-%d')
+    lh = PhieuDatLich(
+        benhNhan_id=benh_nhan_id,
+        ngayHen=ngay_hen,
+        caHenKham=ca_hen
+    )
+    db.session.add(lh)
     db.session.commit()

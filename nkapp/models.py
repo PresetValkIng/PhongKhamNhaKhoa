@@ -16,14 +16,13 @@ class BaseModel(db.Model):
 class UserRoleEnum(RoleEnum):
     ADMIN = 1
     NHASI = 2
-    LETAN = 3
-
+    YTA = 3
+    BENHNHAN = 4
 
 
 class ThongTinCaNhan(BaseModel):
     __tablename__ = 'thong_tin_ca_nhan'
-    ho = Column(String(50), nullable=False)
-    ten = Column(String(50), nullable=False)
+    hoTen = Column(String(150), nullable=False)
     ngaySinh = Column(Date)
     sdt = Column(String(15))
     email = Column(String(100))
@@ -36,9 +35,9 @@ class NhanVien(BaseModel, UserMixin):
     taiKhoan = Column(String(50), unique=True, nullable=False)
     thongTinCaNhan_id = Column(Integer, ForeignKey(ThongTinCaNhan.id), nullable=False)
     matKhau = Column(String(100), nullable=False)
-    vaiTro = Column(Enum(UserRoleEnum), default=UserRoleEnum.NHASI)
+    vaiTro = Column(Enum(UserRoleEnum), default=UserRoleEnum.BENHNHAN)
+    avatar = Column(String(255))
 
-    # Tương tự thầy: Dùng relationship và backref
     thongTin = relationship('ThongTinCaNhan', backref='nhan_vien', uselist=False, lazy=True)
     caLamViecs = relationship('CaLamViecBacSi', backref='nhan_vien', lazy=True)
     phieuKhams = relationship('PhieuKhamBenh', backref='nhan_vien', lazy=True)
@@ -57,7 +56,7 @@ class BenhNhan(BaseModel):
     phieuKhams = relationship('PhieuKhamBenh', backref='benh_nhan', lazy=True)
 
     def __str__(self):
-        return self.thongTin.ten if self.thongTin else "Chưa có tên"
+        return self.thongTin.hoTen if self.thongTin else "Chưa có tên"
 
 
 class PhieuDatLich(BaseModel):
@@ -174,9 +173,8 @@ if __name__ == '__main__':
         db.create_all()
         print("Đã tạo Database thành công!")
 
-        # Tạo tài khoản admin mẫu
         if not NhanVien.query.filter(NhanVien.taiKhoan == 'admin').first():
-            tt = ThongTinCaNhan(ho='Quản Trị', ten='Viên', sdt='0123456789')
+            tt = ThongTinCaNhan(hoTen='Quản Trị Viên', sdt='0123456789')
             db.session.add(tt)
             db.session.commit()
 
@@ -188,4 +186,3 @@ if __name__ == '__main__':
             )
             db.session.add(admin)
             db.session.commit()
-            print("Đã tạo tài khoản admin (admin/123456)!")

@@ -5,9 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/nkapp/templates/datLichKham.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/nkapp/templates/lichChiTiet.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/nkapp/templates/profile.html" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/nkapp/templates/settings.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/admin.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/dao.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/index.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/admin/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/admin/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/layout/header.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -50,61 +58,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0" />
-      <entry key="S30" value="1.0000000000000013" />
-      <entry key="S60" value="1.0000002140555257" />
-      <entry key="M2" value="1.0032384607389537" />
-      <entry key="M5" value="2.1543398117229557" />
-      <entry key="M10" value="9.617535026669676" />
-      <entry key="M15" value="18.467161209387555" />
-      <entry key="M30" value="41.470167134836764" />
-      <entry key="H1" value="97.70531735945733" />
-      <entry key="H2" value="241.23218478674966" />
-      <entry key="H4" value="443.27183600016457" />
-      <entry key="D1" value="785.5727249788855" />
-      <entry key="W1" value="870.809756652609" />
+      <entry key="MS100" value="1.0000866272129376" />
+      <entry key="MS500" value="1.2524910966664242" />
+      <entry key="S2" value="2.188251489494048" />
+      <entry key="S5" value="2.6235530346161253" />
+      <entry key="S10" value="2.8018933592477193" />
+      <entry key="S30" value="2.932873206885278" />
+      <entry key="S60" value="3.019304532641702" />
+      <entry key="M2" value="3.587116228112821" />
+      <entry key="M5" value="9.032548643044587" />
+      <entry key="M10" value="20.532059496009516" />
+      <entry key="M15" value="29.660433431861517" />
+      <entry key="M30" value="48.72462535332941" />
+      <entry key="H1" value="78.46453229149387" />
+      <entry key="H2" value="157.41087834120017" />
+      <entry key="H4" value="337.89396878554123" />
+      <entry key="D1" value="834.6484388112534" />
+      <entry key="W1" value="994.1264349875422" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
-      <entry key="S2" value="0.0" />
-      <entry key="S5" value="0.0" />
-      <entry key="S10" value="0.0" />
-      <entry key="S30" value="8.343596025748403E-173" />
-      <entry key="S60" value="1.9834317574174273E-86" />
-      <entry key="M2" value="3.5859524257386628E-43" />
-      <entry key="M5" value="3.5382401910372197E-17" />
-      <entry key="M10" value="1.7188257083253962E-8" />
-      <entry key="M15" value="1.3697277317041455E-5" />
-      <entry key="M30" value="0.011029020629005801" />
-      <entry key="H1" value="0.3144650286021343" />
-      <entry key="H2" value="1.6814760744519834" />
-      <entry key="H4" value="3.8896525960186024" />
-      <entry key="D1" value="7.825510415750593" />
-      <entry key="W1" value="8.821991270142046" />
+      <entry key="S2" value="1.5125063652367434E-108" />
+      <entry key="S5" value="9.653154758464355E-44" />
+      <entry key="S10" value="4.240160449395344E-22" />
+      <entry key="S30" value="1.1979007456121785E-7" />
+      <entry key="S60" value="5.250608655095453E-4" />
+      <entry key="M2" value="0.037570328741945505" />
+      <entry key="M5" value="0.5389987349233338" />
+      <entry key="M10" value="1.4132079172957044" />
+      <entry key="M15" value="2.0270293053861748" />
+      <entry key="M30" value="3.193452909032682" />
+      <entry key="H1" value="4.439986123003102" />
+      <entry key="H2" value="5.877062037639655" />
+      <entry key="H4" value="8.107731025914982" />
+      <entry key="D1" value="13.82872944015123" />
+      <entry key="W1" value="15.657290491553088" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.01234439549786527" />
-      <entry key="MS500" value="0.41523501204544705" />
-      <entry key="S2" value="0.8027373887159535" />
-      <entry key="S5" value="0.91586064286245" />
-      <entry key="S10" value="0.9570060829809025" />
-      <entry key="S30" value="0.9854582570489946" />
-      <entry key="S60" value="0.9927027158123999" />
-      <entry key="M2" value="0.9995828089462008" />
-      <entry key="M5" value="2.1528361878973334" />
-      <entry key="M10" value="9.616577107389626" />
-      <entry key="M15" value="18.466307934744734" />
-      <entry key="M30" value="41.48037603338862" />
-      <entry key="H1" value="98.01859703353537" />
-      <entry key="H2" value="242.91180892620991" />
-      <entry key="H4" value="447.15962351378687" />
-      <entry key="D1" value="793.3976552967627" />
-      <entry key="W1" value="879.6316554503943" />
+      <entry key="MS100" value="1.5247051739792115E-4" />
+      <entry key="MS500" value="0.35397004554527045" />
+      <entry key="S2" value="1.7391821325714694" />
+      <entry key="S5" value="2.410006706863331" />
+      <entry key="S10" value="2.688462599633627" />
+      <entry key="S30" value="2.893475433646108" />
+      <entry key="S60" value="2.999895079875713" />
+      <entry key="M2" value="3.6137685722196444" />
+      <entry key="M5" value="9.559710353750573" />
+      <entry key="M10" value="21.929035322822063" />
+      <entry key="M15" value="31.670863950933995" />
+      <entry key="M30" value="51.90429149135242" />
+      <entry key="H1" value="82.8947110981313" />
+      <entry key="H2" value="163.2813497320275" />
+      <entry key="H4" value="345.9972516388094" />
+      <entry key="D1" value="848.4759873303734" />
+      <entry key="W1" value="1009.7835375581673" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -122,35 +130,35 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
-    "DefaultHtmlFileTemplate": "HTML File",
-    "JavaScript Debug.TieuDe.html.executor": "Run",
-    "JavaScript Debug.index.html (1).executor": "Run",
-    "JavaScript Debug.index.html.executor": "Run",
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python.index (1).executor": "Run",
-    "Python.index (2).executor": "Run",
-    "Python.index.executor": "Run",
-    "Python.models (1).executor": "Run",
-    "Python.models.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "ignore.virus.scanning.warn.message": "true",
-    "last_opened_file_path": "D:/Coding For Open University/CongNghePhanMem/PhongKhamNhaKhoa",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.jshint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.jshint": "",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
+    &quot;DefaultHtmlFileTemplate&quot;: &quot;HTML File&quot;,
+    &quot;JavaScript Debug.TieuDe.html.executor&quot;: &quot;Run&quot;,
+    &quot;JavaScript Debug.index.html (1).executor&quot;: &quot;Run&quot;,
+    &quot;JavaScript Debug.index.html.executor&quot;: &quot;Run&quot;,
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.index (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.index (2).executor&quot;: &quot;Run&quot;,
+    &quot;Python.index.executor&quot;: &quot;Run&quot;,
+    &quot;Python.models (1).executor&quot;: &quot;Run&quot;,
+    &quot;Python.models.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
+    &quot;last_opened_file_path&quot;: &quot;D:/Coding For Open University/CongNghePhanMem/PhongKhamNhaKhoa&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.jshint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.jshint&quot;: &quot;&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;
   }
-}]]></component>
+}</component>
   <component name="PyConsoleOptionsProvider">
     <option name="myPythonConsoleState">
       <console-settings module-name="PhongKhamNhaKhoa" is-module-sdk="true">
@@ -355,7 +363,8 @@
       <workItem from="1796372980306" duration="993000" />
       <workItem from="1796373998509" duration="436000" />
       <workItem from="1796374450108" duration="3969000" />
-      <workItem from="1796975835791" duration="14576000" />
+      <workItem from="1796975835791" duration="16233000" />
+      <workItem from="1797318908361" duration="7480000" />
     </task>
     <servers />
   </component>
@@ -373,11 +382,22 @@
       </map>
     </option>
   </component>
+  <component name="XDebuggerManager">
+    <breakpoint-manager>
+      <breakpoints>
+        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
+          <url>file://$PROJECT_DIR$/nkapp/admin.py</url>
+          <line>8</line>
+          <option name="timeStamp" value="1" />
+        </line-breakpoint>
+      </breakpoints>
+    </breakpoint-manager>
+  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__1_.coverage" NAME="index (1) Coverage Results" MODIFIED="1796375126708" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
-    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__2_.coverage" NAME="index (2) Coverage Results" MODIFIED="1796988921442" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__2_.coverage" NAME="index (2) Coverage Results" MODIFIED="1797326775437" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models.coverage" NAME="models Coverage Results" MODIFIED="1796375054253" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
-    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models__1_.coverage" NAME="models (1) Coverage Results" MODIFIED="1796993335496" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models__1_.coverage" NAME="models (1) Coverage Results" MODIFIED="1797324938053" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index.coverage" NAME="index Coverage Results" MODIFIED="1796367158842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nhaKhoa" />
   </component>
 </project>

@@ -2,11 +2,11 @@ import math
 import os
 from flask import render_template, request, redirect
 from nkapp import app, dao, login
-from flask_login import login_user, logout_user
+from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
+from nkapp.models import UserRoleEnum
 @app.route('/')
 def index():
-    # Hiển thị danh sách dịch vụ nha khoa ở trang chủ
     dich_vus = dao.load_dich_vu(kw=request.args.get('kw'),page=int(request.args.get('page', 1)))
     page_size = app.config['PAGE_SIZE']
     return render_template('index.html', dich_vus=dich_vus, pages=math.ceil(dao.count_dich_vu()/page_size))
@@ -19,9 +19,12 @@ def login_view():
         user = dao.authenticate(username=username, password=password)
         if user:
             login_user(user=user)
-            return redirect('/admin') # Nhân viên đăng nhập thì vào thẳng Admin
+            # Phân luồng theo vai trò
+            if user.vaiTro == UserRoleEnum.ADMIN:
+                return redirect('/admin')
+            else:
+                return redirect('/')
     return render_template('login.html')
-
 @app.route('/logout')
 def logout_view():
     logout_user()
@@ -32,6 +35,41 @@ def get_user(user_id):
     return dao.get_user_by_id(user_id)
 
 
+@app.route('/datLichKham', methods=['GET', 'POST'])
+def dat_lich_view():
+    if not current_user.is_authenticated:
+        return redirect('/login')
+
+    benh_nhan = dao.get_benh_nhan_by_user(current_user)
+    if not benh_nhan:
+        return "Tài khoản này chưa có hồ sơ Bệnh nhân!"
+
+    if request.method == 'POST':
+        ngay_hen = request.form.get('ngayHen')
+        ca_hen = request.form.get('caHenKham')
+        if ngay_hen and ca_hen:
+            dao.add_lich_hen(benh_nhan.id, ngay_hen, ca_hen)
+            return redirect('/lichChiTiet')
+
+    return render_template('datLichKham.html')
+
+
+# Trang xem lịch chi tiết
+@app.route('/lichChiTiet')
+def lich_chi_tiet_view():
+    if not current_user.is_authenticated:
+        return redirect('/login')
+
+    lich_hens = dao.load_lich_hen(current_user)
+    return render_template('lichChiTiet.html', lich_hens=lich_hens)
+
+
+# Trang thông tin cá nhân (nếu bấm vào menu avatar cũng cần có)
+@app.route('/profile')
+def profile_view():
+    if not current_user.is_authenticated:
+        return redirect('/login')
+    return render_template('profile.html')
 @app.route('/register', methods=['GET', 'POST'])
 def register_view():
     if request.method == 'POST':
@@ -47,21 +85,31 @@ def register_view():
             return render_template('register.html', err_msg='Mật khẩu KHÔNG khớp!')
 
         avatar_path = None
-        # NẾU NGƯỜI DÙNG CÓ CHỌN ẢNH
         if avatar_file and avatar_file.filename != '':
-            # 1. Lấy tên file an toàn (tránh hacker chèn mã độc vào tên file)
             filename = secure_filename(avatar_file.filename)
-            # 2. Tạo đường dẫn lưu file (nằm trong thư mục static/uploads)
-            save_path = os.path.join('nkapp', 'static', 'uploads', filename)
-            # 3. Lưu file vào ổ cứng máy tính
+
+            # Lấy đường dẫn tuyệt đối tới thư mục nkapp/static/uploads
+            upload_dir = os.path.join(app.static_folder, 'uploads')
+            os.makedirs(upload_dir, exist_ok=True)  # Đảm bảo thư mục uploads luôn tồn tại
+
+            # Lưu file vào đúng thư mục static/uploads
+            save_path = os.path.join(upload_dir, filename)
             avatar_file.save(save_path)
-            # 4. Lưu đường dẫn vào database để hiển thị
+
+            # Đường dẫn để hiển thị trên web
             avatar_path = f'/static/uploads/{filename}'
 
         dao.add_user(name=name, username=username, password=password, avatar=avatar_path)
         return redirect('/login')
 
     return render_template('register.html')
+
+
+@app.route('/settings')
+def settings_view():
+    return render_template('settings.html')
+
+
 if __name__ == '__main__':
     with app.app_context():
         from nkapp import admin

@@ -7,6 +7,9 @@ from flask_login import logout_user, current_user
 from flask import redirect
 
 class MyAdminIndexView(AdminIndexView):
+    def is_accessible(self) -> bool:
+        return current_user.is_authenticated and current_user.vaiTro == UserRoleEnum.ADMIN
+
     @expose('/')
     def index(self):
         return self.render('admin/index.html')
