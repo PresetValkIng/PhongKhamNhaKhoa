@@ -1,10 +1,10 @@
 {% extends 'layout/base.html' %}
 
-{% block title %}Lịch Đặt Khám{% endblock %}
+{% block title %}Chi Tiết Lịch Hẹn{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h2 class="text-center text-primary mb-4">THÔNG TIN ĐẶT LỊCH KHÁM</h2>
+    <h2 class="text-center text-primary mb-4">DANH SÁCH LỊCH HẸN KHÁM</h2>
 
     {% if lich_hens %}
     <table class="table table-bordered table-hover align-middle">
@@ -23,15 +23,19 @@
                 <td class="text-center">{{ lh.id }}</td>
                 <td>{{ lh.benh_nhan.thongTin.hoTen }}</td>
                 <td>{{ lh.ngayDat.strftime('%d/%m/%Y %H:%M') if lh.ngayDat else '' }}</td>
-                <td class="text-success fw-bold">{{ lh.ngayHen.strftime('%d/%m/%Y') }}</td>
+                <td class="text-success fw-bold">{{ lh.ngayHen.strftime('%d/%m/%Y') if lh.ngayHen else '' }}</td>
                 <td class="text-center">{{ lh.caHenKham }}</td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+    <div class="text-center">
+        <a href="/datLichKham" class="btn btn-success">Đặt thêm lịch mới</a>
+    </div>
     {% else %}
     <div class="alert alert-info text-center">
-        Bạn chưa có lịch đặt khám nào! <a href="/datLichKham" class="alert-link">Đặt lịch ngay</a>
+        Bạn chưa có lịch đặt khám nào!
+        <a href="/datLichKham" class="alert-link">Đặt lịch ngay</a>
     </div>
     {% endif %}
 </div>

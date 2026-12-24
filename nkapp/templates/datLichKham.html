@@ -1,5 +1,84 @@
 {% extends 'layout/base.html' %}
-{% block content %}
-    ĐẶT LỊCH KHÁM
+{% block title %}Đặt Lịch Khám{% endblock %}
 
+{% block content %}
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-5">
+            <div class="card shadow-sm">
+                <div class="card-header bg-primary text-white">
+                    <h4 class="mb-0">ĐẶT LỊCH KHÁM NHA KHOA</h4>
+                </div>
+                <div class="card-body">
+                    <form method="post" action="/datLichKham">
+                        {% if la_nhan_vien %}
+                            <p class="fw-bold">Chọn bệnh nhân có sẵn:</p>
+                            <select name="benhNhanId" class="form-select mb-3">
+                                <option value="">-- Chọn bệnh nhân --</option>
+                                {% for bn in ds_benh_nhan %}
+                                <option value="{{ bn.id }}">{{ bn.thongTin.hoTen }} - {{ bn.thongTin.sdt }}</option>
+                                {% endfor %}
+                            </select>
+
+                            <hr>
+                            <p class="fw-bold">Hoặc tạo bệnh nhân mới:</p>
+                            <input type="text" name="hoTenMoi" class="form-control mb-2" placeholder="Họ tên bệnh nhân mới" />
+                            <input type="text" name="sdtMoi" class="form-control mb-2" placeholder="Số điện thoại" />
+                            <div class="form-check mb-3">
+                                <input class="form-check-input" type="checkbox" name="taoTaiKhoan" id="taoTaiKhoan" value="1">
+                                <label class="form-check-label" for="taoTaiKhoan">Tạo luôn tài khoản đăng nhập (mật khẩu mặc định: 123456)</label>
+                            </div>
+                        {% else %}
+                            <p>Xin chào <strong>{{ benh_nhan.thongTin.hoTen }}</strong>, vui lòng chọn thời gian:</p>
+                        {% endif %}
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ngày hẹn khám:</label>
+                            <input type="date" name="ngayHen" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Ca hẹn khám:</label>
+                            <select name="caHenKham" class="form-select" required>
+                                <option value="">-- Chọn ca --</option>
+                                <option value="Sáng">Ca Sáng (8:00 - 11:30)</option>
+                                <option value="Chiều">Ca Chiều (13:30 - 17:00)</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">Xác nhận đặt lịch</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <h4 class="text-primary mb-3">Lịch hẹn đã đặt</h4>
+            {% if lich_hens %}
+            <table class="table table-bordered table-hover align-middle">
+                <thead class="table-dark text-center">
+                    <tr>
+                        <th>Mã</th>
+                        <th>Bệnh nhân</th>
+                        <th>Ngày hẹn khám</th>
+                        <th>Ca hẹn</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for lh in lich_hens %}
+                    <tr>
+                        <td class="text-center">{{ lh.id }}</td>
+                        <td>{{ lh.benh_nhan.thongTin.hoTen }}</td>
+                        <td class="text-success fw-bold">{{ lh.ngayHen.strftime('%d/%m/%Y') if lh.ngayHen else '' }}</td>
+                        <td class="text-center">{{ lh.caHenKham }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+            <div class="alert alert-info">Chưa có lịch hẹn nào.</div>
+            {% endif %}
+        </div>
+    </div>
+</div>
 {% endblock %}

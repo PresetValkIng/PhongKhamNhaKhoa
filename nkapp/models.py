@@ -28,6 +28,11 @@ class ThongTinCaNhan(BaseModel):
     email = Column(String(100))
     ghiChu = Column(Text)
 
+    def __str__(self):
+        # Hiển thị: Họ tên (SĐT) thay vì <ThongTinCaNhan 2>
+        if self.sdt:
+            return f"{self.hoTen} - {self.sdt}"
+        return self.hoTen
 
 
 class NhanVien(BaseModel, UserMixin):

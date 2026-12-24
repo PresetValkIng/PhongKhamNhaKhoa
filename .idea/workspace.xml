@@ -6,7 +6,17 @@
   <component name="ChangeListManager">
     <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="">
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/admin.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/dao.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/index.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/models.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/datLichKham.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/datLichKham.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/layout/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/layout/base.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/layout/header.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/lichChiTiet.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/lichKham.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/profile.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/profile.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/settings.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/settings.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -49,61 +59,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0" />
-      <entry key="MS500" value="1.0" />
-      <entry key="S2" value="1.0" />
-      <entry key="S5" value="1.0" />
-      <entry key="S10" value="1.0000000196478138" />
-      <entry key="S30" value="1.0343164937720382" />
-      <entry key="S60" value="2.3108384408624882" />
-      <entry key="M2" value="9.226085462364072" />
-      <entry key="M5" value="27.394691394139954" />
-      <entry key="M10" value="45.786534841617055" />
-      <entry key="M15" value="58.61764293898279" />
-      <entry key="M30" value="83.75432167078777" />
-      <entry key="H1" value="117.92708159648531" />
-      <entry key="H2" value="198.02685954899508" />
-      <entry key="H4" value="378.3802503737847" />
-      <entry key="D1" value="882.0375447507251" />
-      <entry key="W1" value="1045.3436418478354" />
+      <entry key="MS100" value="1.5473415091024183" />
+      <entry key="MS500" value="3.320483733657709" />
+      <entry key="S2" value="6.705251664999854" />
+      <entry key="S5" value="10.021185770223951" />
+      <entry key="S10" value="12.303549896099486" />
+      <entry key="S30" value="14.55153683595303" />
+      <entry key="S60" value="15.243770966347737" />
+      <entry key="M2" value="15.613477603179307" />
+      <entry key="M5" value="16.054214395635945" />
+      <entry key="M10" value="20.887701390235115" />
+      <entry key="M15" value="31.01735338629752" />
+      <entry key="M30" value="65.7201218410538" />
+      <entry key="H1" value="118.33211320766978" />
+      <entry key="H2" value="209.54551491973464" />
+      <entry key="H4" value="394.35429446192467" />
+      <entry key="D1" value="928.9265676768879" />
+      <entry key="W1" value="1108.106169475483" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="0.0" />
-      <entry key="MS500" value="6.3846120634536385E-242" />
-      <entry key="S2" value="5.0267076599216244E-61" />
-      <entry key="S5" value="7.594763322309439E-25" />
-      <entry key="S10" value="8.726561743151979E-13" />
-      <entry key="S30" value="1.0607805834325625E-4" />
-      <entry key="S60" value="0.013023173139506104" />
-      <entry key="M2" value="0.15664459621362167" />
-      <entry key="M5" value="0.8286015336430569" />
-      <entry key="M10" value="1.844340846802625" />
-      <entry key="M15" value="2.626038484302267" />
-      <entry key="M30" value="4.149470976277251" />
-      <entry key="H1" value="5.736559860508478" />
-      <entry key="H2" value="7.424961199708548" />
-      <entry key="H4" value="9.807353974423938" />
-      <entry key="D1" value="15.747307194186241" />
-      <entry key="W1" value="17.644226984300428" />
+      <entry key="MS100" value="1.611676172026461E-20" />
+      <entry key="MS500" value="1.1001592561167358E-4" />
+      <entry key="S2" value="0.10241507544288002" />
+      <entry key="S5" value="0.4019254953715756" />
+      <entry key="S10" value="0.633975942265616" />
+      <entry key="S30" value="0.8590615065376183" />
+      <entry key="S60" value="0.926855709665034" />
+      <entry key="M2" value="0.9627342623738673" />
+      <entry key="M5" value="0.9905912807335359" />
+      <entry key="M10" value="1.145186498916892" />
+      <entry key="M15" value="1.5063225638633788" />
+      <entry key="M30" value="2.9218317190854046" />
+      <entry key="H1" value="5.111348199007384" />
+      <entry key="H2" value="7.579315997348848" />
+      <entry key="H4" value="10.548875860949229" />
+      <entry key="D1" value="17.40469700031751" />
+      <entry key="W1" value="19.58923730842307" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.63287829698514" />
-      <entry key="MS500" value="0.9125654885434519" />
-      <entry key="S2" value="0.9773857664108053" />
-      <entry key="S5" value="0.9908921869169763" />
-      <entry key="S10" value="0.9954356965700385" />
-      <entry key="S30" value="1.0328889016611607" />
-      <entry key="S60" value="2.3228436086529958" />
-      <entry key="M2" value="9.381099315577446" />
-      <entry key="M5" value="28.219054746573185" />
-      <entry key="M10" value="47.622070687779605" />
-      <entry key="M15" value="61.232754602228496" />
-      <entry key="M30" value="87.89254877010724" />
-      <entry key="H1" value="123.65470108231168" />
-      <entry key="H2" value="205.44547530580869" />
-      <entry key="H4" value="388.1832124048259" />
-      <entry key="D1" value="897.7836629452453" />
-      <entry key="W1" value="1062.9876789902312" />
+      <entry key="MS100" value="1.090576570202158" />
+      <entry key="MS500" value="3.065118424385056" />
+      <entry key="S2" value="6.58231183289279" />
+      <entry key="S5" value="10.250349193549583" />
+      <entry key="S10" value="12.82282789906255" />
+      <entry key="S30" value="15.363380634978723" />
+      <entry key="S60" value="16.145666331622532" />
+      <entry key="M2" value="16.56337370377718" />
+      <entry key="M5" value="17.039439927819114" />
+      <entry key="M10" value="22.028636669411885" />
+      <entry key="M15" value="32.51836688185536" />
+      <entry key="M30" value="68.63421594640846" />
+      <entry key="H1" value="123.43539781936424" />
+      <entry key="H2" value="217.1182708517321" />
+      <entry key="H4" value="404.89839676884634" />
+      <entry key="D1" value="946.3299370128464" />
+      <entry key="W1" value="1127.6951938493576" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -334,7 +344,6 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-js-predefined-d6986cc7102b-56aff7b04f6f-JavaScript-PY-263.7307.351" />
         <option value="bundled-python-sdk-342d7f33e45b-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.351" />
       </set>
     </attachedChunks>
@@ -356,6 +365,10 @@
       <workItem from="1796374450108" duration="3969000" />
       <workItem from="1796975835791" duration="16233000" />
       <workItem from="1797318908361" duration="8166000" />
+      <workItem from="1797327940863" duration="96000" />
+      <workItem from="1797484814494" duration="1723000" />
+      <workItem from="1797919151718" duration="4475000" />
+      <workItem from="1798010832784" duration="11000" />
     </task>
     <servers />
   </component>
@@ -378,7 +391,7 @@
       <breakpoints>
         <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
           <url>file://$PROJECT_DIR$/nkapp/admin.py</url>
-          <line>8</line>
+          <line>10</line>
           <option name="timeStamp" value="1" />
         </line-breakpoint>
       </breakpoints>
@@ -386,7 +399,7 @@
   </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__1_.coverage" NAME="index (1) Coverage Results" MODIFIED="1796375126708" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
-    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__2_.coverage" NAME="index (2) Coverage Results" MODIFIED="1797327313162" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__2_.coverage" NAME="index (2) Coverage Results" MODIFIED="1797926039029" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models.coverage" NAME="models Coverage Results" MODIFIED="1796375054253" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models__1_.coverage" NAME="models (1) Coverage Results" MODIFIED="1797324938053" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index.coverage" NAME="index Coverage Results" MODIFIED="1796367158842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nhaKhoa" />

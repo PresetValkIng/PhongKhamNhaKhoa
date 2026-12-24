@@ -52,9 +52,16 @@ def add_user(name, username, password, avatar=None):
     db.session.commit()
 
 def get_benh_nhan_by_user(user):
-    return db.session.query(BenhNhan).filter(
+    bn = db.session.query(BenhNhan).filter(
         BenhNhan.thongTinCaNhan_id == user.thongTinCaNhan_id
     ).first()
+
+    if not bn and user.vaiTro == UserRoleEnum.BENHNHAN:
+        bn = BenhNhan(thongTinCaNhan_id=user.thongTinCaNhan_id)
+        db.session.add(bn)
+        db.session.commit()
+
+    return bn
 
 def load_lich_hen(user):
     if user.vaiTro != UserRoleEnum.BENHNHAN:
@@ -76,3 +83,36 @@ def add_lich_hen(benh_nhan_id, ngay_hen_str, ca_hen):
     )
     db.session.add(lh)
     db.session.commit()
+
+def load_benh_nhan_list(kw=None):
+    query = db.session.query(BenhNhan).join(ThongTinCaNhan)
+    if kw:
+        query = query.filter(
+            ThongTinCaNhan.hoTen.contains(kw) | ThongTinCaNhan.sdt.contains(kw)
+        )
+    return query.all()
+
+def tao_benh_nhan_moi(ho_ten, sdt, dia_chi=None, tao_tai_khoan=False):
+    # 1. Tạo thông tin cá nhân
+    tt = ThongTinCaNhan(hoTen=ho_ten.strip()[:150], sdt=sdt)
+    db.session.add(tt)
+    db.session.commit()
+
+    # 2. Tạo hồ sơ bệnh nhân
+    bn = BenhNhan(thongTinCaNhan_id=tt.id, diaChi=dia_chi)
+    db.session.add(bn)
+    db.session.commit()
+
+    # 3. Nếu muốn cấp tài khoản đăng nhập luôn (tài khoản = sdt, mật khẩu = 123456)
+    if tao_tai_khoan and sdt:
+        hashed = str(hashlib.md5('123456'.encode('utf-8')).hexdigest())
+        nv = NhanVien(
+            taiKhoan=sdt,
+            thongTinCaNhan_id=tt.id,
+            matKhau=hashed,
+            vaiTro=UserRoleEnum.BENHNHAN
+        )
+        db.session.add(nv)
+        db.session.commit()
+
+    return bn

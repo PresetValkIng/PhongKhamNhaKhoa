@@ -1,10 +1,10 @@
 import math
 import os
 from flask import render_template, request, redirect
-from nkapp import app, dao, login
+from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
-from nkapp.models import UserRoleEnum
+from nkapp.models import UserRoleEnum , BenhNhan
 @app.route('/')
 def index():
     dich_vus = dao.load_dich_vu(kw=request.args.get('kw'),page=int(request.args.get('page', 1)))
@@ -40,28 +40,62 @@ def dat_lich_view():
     if not current_user.is_authenticated:
         return redirect('/login')
 
-    benh_nhan = dao.get_benh_nhan_by_user(current_user)
-    if not benh_nhan:
-        return "Tài khoản này chưa có hồ sơ Bệnh nhân!"
+    la_nhan_vien = current_user.vaiTro in (
+        UserRoleEnum.ADMIN, UserRoleEnum.NHASI, UserRoleEnum.YTA
+    )
 
-    if request.method == 'POST':
-        ngay_hen = request.form.get('ngayHen')
-        ca_hen = request.form.get('caHenKham')
-        if ngay_hen and ca_hen:
-            dao.add_lich_hen(benh_nhan.id, ngay_hen, ca_hen)
-            return redirect('/lichChiTiet')
+    if la_nhan_vien:
+        kw = request.args.get('kw')
+        ds_benh_nhan = dao.load_benh_nhan_list(kw=kw)
+        benh_nhan = None
 
-    return render_template('datLichKham.html')
+        if request.method == 'POST':
+            benh_nhan_id = request.form.get('benhNhanId')
+            if benh_nhan_id:
+                benh_nhan = db.session.query(BenhNhan).get(int(benh_nhan_id))
+            else:
+                ho_ten = request.form.get('hoTenMoi')
+                sdt = request.form.get('sdtMoi')
+                if ho_ten and sdt:
+                    benh_nhan = dao.tao_benh_nhan_moi(ho_ten=ho_ten, sdt=sdt)
 
+            if benh_nhan:
+                ngay_hen = request.form.get('ngayHen')
+                ca_hen = request.form.get('caHenKham')
+                if ngay_hen and ca_hen:
+                    dao.add_lich_hen(benh_nhan.id, ngay_hen, ca_hen)
+                    return redirect('/datLichKham')
 
-# Trang xem lịch chi tiết
-@app.route('/lichChiTiet')
-def lich_chi_tiet_view():
+        lich_hens = dao.load_lich_hen(current_user)
+        return render_template('datLichKham.html',
+                               la_nhan_vien=True,
+                               ds_benh_nhan=ds_benh_nhan,
+                               benh_nhan=None,
+                               lich_hens=lich_hens)
+
+    else:
+        # Bệnh nhân: tự lấy hoặc tạo hồ sơ BenhNhan nếu thiếu
+        benh_nhan = dao.get_benh_nhan_by_user(current_user)
+
+        if request.method == 'POST' and benh_nhan:
+            ngay_hen = request.form.get('ngayHen')
+            ca_hen = request.form.get('caHenKham')
+            if ngay_hen and ca_hen:
+                dao.add_lich_hen(benh_nhan.id, ngay_hen, ca_hen)
+                return redirect('/datLichKham')
+
+        lich_hens = dao.load_lich_hen(current_user)
+        return render_template('datLichKham.html',
+                               la_nhan_vien=False,
+                               benh_nhan=benh_nhan,
+                               lich_hens=lich_hens)
+@app.route('/xemLichKham')
+def lich_kham_view():
     if not current_user.is_authenticated:
         return redirect('/login')
 
     lich_hens = dao.load_lich_hen(current_user)
-    return render_template('lichChiTiet.html', lich_hens=lich_hens)
+    return render_template('lichKham.html', lich_hens=lich_hens)
 
 
 # Trang thông tin cá nhân (nếu bấm vào menu avatar cũng cần có)
