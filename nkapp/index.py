@@ -13,7 +13,7 @@ def index():
     page_size = app.config['PAGE_SIZE']
     return render_template('index.html', dich_vus=dich_vus, pages=math.ceil(dao.count_dich_vu()/page_size))
 
-@app.route('/LapPhieuDT', methods=['GET', 'POST'])
+@app.route('/LapPhieuDT', methods=['GET'])
 def lap_phieu_dt_view():
     benhnhans= dao.load_benh_nhan_pagi(kw=request.args.get('keyBenhNhan'), page=int(request.args.get('pageBN', 1)))
     dichvus=dao.load_dich_vu(kw=request.args.get('keyDichVu'), page=int(request.args.get('pageDV', 1)))
@@ -23,7 +23,7 @@ def lap_phieu_dt_view():
                            pageDV= math.ceil(dao.count_dich_vu()/page_size),
                            pageBN= math.ceil(dao.count_benh_nhan()/page_size))
 
-@app.route('/LapPhieuT', methods=['GET', 'POST'])
+@app.route('/LapPhieuT', methods=['GET'])
 def lap_phieu_thuoc_view():
     benhnhans = dao.load_benh_nhan_pagi(kw=request.args.get('keyBenhNhan'), page=int(request.args.get('pageBN', 1)))
     thuocs = dao.load_thuoc(kw=request.args.get('keyThuoc'), page=int(request.args.get('pageT', 1)))
