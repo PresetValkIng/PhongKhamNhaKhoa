@@ -5,6 +5,8 @@ from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
 from nkapp.models import UserRoleEnum , BenhNhan
+from datetime import datetime
+
 @app.route('/')
 def index():
     dich_vus = dao.load_dich_vu(kw=request.args.get('kw'),page=int(request.args.get('page', 1)))
@@ -61,23 +63,33 @@ def dat_lich_view():
             ngay_hen = request.form.get('ngayHen')
             gio_kham = request.form.get('gioKham')
 
-            # Nếu chọn bệnh nhân có sẵn
-            if benh_nhan_id:
-                benh_nhan = db.session.query(BenhNhan).get(int(benh_nhan_id))
-            elif ho_ten and sdt:
-                benh_nhan = dao.tao_benh_nhan_moi(ho_ten=ho_ten, sdt=sdt)
-
-            if not benh_nhan:
-                err_msg = 'Vui lòng chọn hoặc tạo bệnh nhân!'
-            elif not (bac_si_id and dich_vu_id and ngay_hen and gio_kham):
+            if not (bac_si_id and dich_vu_id and ngay_hen and gio_kham):
                 err_msg = 'Vui lòng nhập đầy đủ Bác sĩ, Dịch vụ, Ngày và Giờ khám!'
+            elif not benh_nhan_id and not (ho_ten and sdt):
+                err_msg = 'Vui lòng chọn bệnh nhân có sẵn hoặc nhập Họ tên + SĐT!'
             else:
-                ok, loi = dao.add_lich_hen(
-                    benh_nhan.id, int(bac_si_id), int(dich_vu_id), ngay_hen, gio_kham
-                )
-                if ok:
-                    return redirect('/datLichKham')
-                err_msg = loi
+                # 1. Chuẩn hóa và kiểm tra trùng giờ / quá 5 lịch trước khi tạo bệnh nhân
+                gio_chuan = gio_kham[:5]
+                ngay_hen_dt = datetime.strptime(f"{ngay_hen} {gio_chuan}", "%Y-%m-%d %H:%M")
+                ok, loi = dao.kiem_tra_lich_hen(int(bac_si_id), ngay_hen_dt)
+
+                if not ok:
+                    err_msg = loi
+                else:
+                    # 2. Lấy bệnh nhân cũ hoặc tạo mới
+                    if benh_nhan_id:
+                        benh_nhan = db.session.query(BenhNhan).get(int(benh_nhan_id))
+                    else:
+                        benh_nhan = dao.tao_benh_nhan_moi(ho_ten=ho_ten, sdt=sdt)
+
+                    # 3. Lưu lịch
+                    if benh_nhan:
+                        ok, loi = dao.add_lich_hen(
+                            benh_nhan.id, int(bac_si_id), int(dich_vu_id), ngay_hen, gio_kham
+                        )
+                        if ok:
+                            return redirect('/datLichKham')
+                        err_msg = loi
 
         lich_hens = dao.load_lich_hen(current_user)
         return render_template(
@@ -119,7 +131,6 @@ def dat_lich_view():
             lich_hens=lich_hens,
             err_msg=err_msg
         )
-
 
 @app.route('/xemLichKham')
 def lich_kham_view():

@@ -14,11 +14,7 @@ def load_dich_vu_list():
     return db.session.query(LoaiDichVu).all()
 
 def kiem_tra_lich_hen(bac_si_id, ngay_hen):
-    """
-    ngay_hen: datetime (đã gồm ngày và giờ)
-    Trả về (True, '') nếu hợp lệ, (False, 'lý do') nếu vi phạm.
-    """
-    # 1. Kiểm tra trùng giờ của bác sĩ
+    # 1. Không cho phép trùng giờ (cùng bác sĩ, cùng ngày + giờ)
     trung = db.session.query(PhieuDatLich).filter(
         PhieuDatLich.nhanVien_id == bac_si_id,
         PhieuDatLich.ngayHen == ngay_hen
@@ -26,14 +22,55 @@ def kiem_tra_lich_hen(bac_si_id, ngay_hen):
     if trung:
         return False, 'Bác sĩ đã có lịch vào giờ này! Vui lòng chọn giờ khác.'
 
-    # 2. Kiểm tra tối đa 5 lịch/ngày của bác sĩ
-    so_lich_trong_ngay = db.session.query(func.count(PhieuDatLich.id)).filter(
+    # 2. Mỗi bác sĩ tối đa 5 lịch khám/ngày
+    so_lich = db.session.query(func.count(PhieuDatLich.id)).filter(
         PhieuDatLich.nhanVien_id == bac_si_id,
         func.date(PhieuDatLich.ngayHen) == ngay_hen.date()
     ).scalar()
-    if so_lich_trong_ngay >= 5:
+    if so_lich >= 5:
         return False, 'Bác sĩ đã đạt tối đa 5 lịch khám trong ngày này!'
 
+    return True, ''
+
+
+def kiem_tra_lich_hen(bac_si_id, ngay_hen):
+    # 1. Không cho phép trùng giờ (cùng bác sĩ, cùng ngày + giờ)
+    trung = db.session.query(PhieuDatLich).filter(
+        PhieuDatLich.nhanVien_id == bac_si_id,
+        PhieuDatLich.ngayHen == ngay_hen
+    ).first()
+    if trung:
+        return False, 'Bác sĩ đã có lịch vào giờ này! Vui lòng chọn giờ khác.'
+
+    # 2. Mỗi bác sĩ tối đa 5 lịch khám/ngày
+    so_lich = db.session.query(func.count(PhieuDatLich.id)).filter(
+        PhieuDatLich.nhanVien_id == bac_si_id,
+        func.date(PhieuDatLich.ngayHen) == ngay_hen.date()
+    ).scalar()
+    if so_lich >= 5:
+        return False, 'Bác sĩ đã đạt tối đa 5 lịch khám trong ngày này!'
+
+    return True, ''
+
+
+def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham_str):
+    # Chuẩn hóa giờ về HH:MM (tránh trường hợp trình duyệt trả HH:MM:SS)
+    gio_chuan = gio_kham_str[:5]
+    ngay_hen = datetime.strptime(f"{ngay_hen_str} {gio_chuan}", "%Y-%m-%d %H:%M")
+
+    hop_le, loi = kiem_tra_lich_hen(bac_si_id, ngay_hen)
+    if not hop_le:
+        return False, loi
+
+    lh = PhieuDatLich(
+        benhNhan_id=benh_nhan_id,
+        nhanVien_id=bac_si_id,
+        loaiDichVu_id=dich_vu_id,
+        ngayHen=ngay_hen,
+        caHenKham=gio_chuan
+    )
+    db.session.add(lh)
+    db.session.commit()
     return True, ''
 
 def load_dich_vu(kw=None, page=1):
