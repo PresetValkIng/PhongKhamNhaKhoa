@@ -64,13 +64,6 @@ class BenhNhan(BaseModel):
         return self.thongTin.hoTen if self.thongTin else "Chưa có tên"
 
 
-class PhieuDatLich(BaseModel):
-    __tablename__ = 'phieu_dat_lich'
-    benhNhan_id = Column(Integer, ForeignKey(BenhNhan.id), nullable=False)
-    ngayDat = Column(DateTime, default=datetime.now)
-    ngayHen = Column(DateTime, nullable=False)
-    caHenKham = Column(String(50))
-
 
 class CaLamViecBacSi(BaseModel):
     __tablename__ = 'ca_lam_viec_bac_si'
@@ -110,6 +103,19 @@ class DanhMucThuoc(BaseModel):
     ten = Column(String(100), nullable=False)
     thuocs = relationship('Thuoc', backref='danh_muc_thuoc', lazy=True)
 
+class PhieuThuoc(BaseModel):
+    __tablename__ = 'phieu_thuoc'
+    phieuKhamBenh_id = Column(Integer, ForeignKey('phieu_kham_benh.id'), nullable=False)
+    thuoc_id = Column(Integer, ForeignKey('thuoc.id'), nullable=False)
+    soLuong = Column(Integer, default=1)
+    donGia = Column(Float, default=0)
+    thanhTien = Column(Float, default=0)
+
+    thuoc = relationship('Thuoc', backref='phieu_thuocs', lazy=True)
+    phieu_kham_benh = relationship('PhieuKhamBenh', backref='phieu_thuocs', lazy=True)
+
+    def __str__(self):
+        return f"{self.thuoc.ten if self.thuoc else ''} x {self.soLuong}"
 
 class Thuoc(BaseModel):
     __tablename__ = 'thuoc'
@@ -170,6 +176,19 @@ class ChiTietDichVu(BaseModel):
     phieuDichVu_id = Column(Integer, ForeignKey(PhieuDichVu.id), nullable=False)
     loaiDichVu_id = Column(Integer, ForeignKey(LoaiDichVu.id), nullable=False)
     ketQua = Column(Text)
+
+class PhieuDatLich(BaseModel):
+    __tablename__ = 'phieu_dat_lich'
+    benhNhan_id = Column(Integer, ForeignKey(BenhNhan.id), nullable=False)
+    nhanVien_id = Column(Integer, ForeignKey(NhanVien.id), nullable=True)     # Bác sĩ khám
+    loaiDichVu_id = Column(Integer, ForeignKey(LoaiDichVu.id), nullable=True) # Dịch vụ
+    ngayDat = Column(DateTime, default=datetime.now)
+    ngayHen = Column(DateTime, nullable=False)
+    caHenKham = Column(String(50))
+
+    # Quan hệ để template lấy tên bác sĩ / dịch vụ dễ dàng
+    bac_si = relationship('NhanVien', foreign_keys=[nhanVien_id], backref='lich_hen_bac_si', lazy=True)
+    dich_vu = relationship('LoaiDichVu', foreign_keys=[loaiDichVu_id], backref='lich_hen_dich_vu', lazy=True)
 
 
 
