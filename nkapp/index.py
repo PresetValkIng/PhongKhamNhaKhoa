@@ -236,40 +236,57 @@ def danh_sach_hoa_don_view():
 
     vai_tro = current_user.vaiTro
 
-    # Chỉ Y tá và Bệnh nhân dùng được trang này
     if vai_tro not in (UserRoleEnum.YTA, UserRoleEnum.BENHNHAN):
         abort(403)
 
-    # Bệnh nhân bấm xác nhận đã thanh toán
     if request.method == 'POST':
-        if vai_tro != UserRoleEnum.BENHNHAN:
-            abort(403)
-
         hoa_don_id = request.form.get('hoaDonId', type=int)
-        benh_nhan = dao.get_benh_nhan_by_user(current_user)
+        hanh_dong = request.form.get('action')
+
         hoa_don = db.session.get(HoaDonThanhToan, hoa_don_id)
 
-        # Bảo đảm hóa đơn thuộc về chính bệnh nhân đang đăng nhập
-        if (
-            not benh_nhan
-            or not hoa_don
-            or hoa_don.phieu_kham_benh.benhNhan_id != benh_nhan.id
-        ):
+        if not hoa_don:
             abort(404)
 
-        hoa_don.trangThai = 'Đã thanh toán'
-        db.session.commit()
+        # Bệnh nhân báo đã chuyển khoản
+        if hanh_dong == 'bao_da_chuyen':
+            if vai_tro != UserRoleEnum.BENHNHAN:
+                abort(403)
+
+            benh_nhan = dao.get_benh_nhan_by_user(current_user)
+
+            if (
+                not benh_nhan
+                or hoa_don.phieu_kham_benh.benhNhan_id != benh_nhan.id
+            ):
+                abort(404)
+
+            if hoa_don.trangThai == 'Chưa thanh toán':
+                hoa_don.trangThai = 'Chờ xác nhận'
+                hoa_don.phuongThucThanhToan = 'Chuyển khoản QR'
+                db.session.commit()
+
+        # Y tá xác nhận đã nhận tiền
+        elif hanh_dong == 'xac_nhan':
+            if vai_tro != UserRoleEnum.YTA:
+                abort(403)
+
+            if hoa_don.trangThai == 'Chờ xác nhận':
+                hoa_don.trangThai = 'Đã thanh toán'
+                db.session.commit()
+
+        else:
+            abort(400)
 
         return redirect('/hoaDon')
 
-    # Tạo danh sách hóa đơn
     query = db.session.query(HoaDonThanhToan).join(
         PhieuKhamBenh,
         HoaDonThanhToan.phieuKhamBenh_id == PhieuKhamBenh.id
     )
 
+    # Bệnh nhân chỉ xem hóa đơn của mình
     if vai_tro == UserRoleEnum.BENHNHAN:
-        # Bệnh nhân chỉ xem hóa đơn của mình
         benh_nhan = dao.get_benh_nhan_by_user(current_user)
 
         if benh_nhan:
@@ -279,16 +296,31 @@ def danh_sach_hoa_don_view():
         else:
             query = query.filter(HoaDonThanhToan.id == -1)
 
-    # Y tá không bị lọc theo bệnh nhân nên xem được tất cả hóa đơn
+    # Y tá xem hóa đơn của tất cả bệnh nhân
+    # Phân trang, tối đa 4 hóa đơn mỗi trang
+    per_page = 4
+    page = request.args.get('page', 1, type=int) or 1
+    page = max(page, 1)
+
+    total = query.count()
+    total_pages = max(1, math.ceil(total / per_page))
+    page = min(page, total_pages)
+
+    # Hóa đơn mới nhất lên trước
     hoa_dons = query.order_by(
-        HoaDonThanhToan.ngayLapHoaDon.desc()
-    ).all()
+        HoaDonThanhToan.ngayLapHoaDon.desc(),
+        HoaDonThanhToan.id.desc()
+    ).offset((page - 1) * per_page).limit(per_page).all()
 
     return render_template(
         'hoaDon.html',
         hoa_dons=hoa_dons,
         la_benh_nhan=(vai_tro == UserRoleEnum.BENHNHAN),
-        payment_qr_url=app.config.get('PAYMENT_QR_URL')
+        la_yta=(vai_tro == UserRoleEnum.YTA),
+        payment_qr_url=app.config.get('PAYMENT_QR_URL'),
+        page=page,
+        total_pages=total_pages,
+        pages=total_pages
     )
 
 if __name__ == '__main__':

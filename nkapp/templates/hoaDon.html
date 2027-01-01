@@ -3,11 +3,6 @@
 
 {% block content %}
 <style>
-    .invoice-card {
-        border-radius: 12px;
-        overflow: hidden;
-    }
-
     .invoice-table th,
     .invoice-table td {
         padding: 16px 20px;
@@ -19,24 +14,14 @@
         white-space: nowrap;
     }
 
-    .invoice-qr-button {
-        padding: 6px;
-        border: 1px solid #dee2e6;
-        border-radius: 10px;
-        background: #fff;
-        transition: transform 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    .invoice-qr-button:hover {
-        transform: scale(1.03);
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
-    }
-
-    .invoice-qr-thumbnail {
-        width: 88px;
-        height: 112px;
+    .qr-thumbnail {
+        width: 86px;
+        height: 108px;
         object-fit: contain;
-        display: block;
+    }
+
+    .qr-button:hover {
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
 </style>
 
@@ -44,12 +29,12 @@
     <div class="mb-4">
         <h2 class="mb-1">Danh sách hóa đơn</h2>
         <p class="text-muted mb-0">
-            Xem chi tiết hóa đơn và trạng thái thanh toán.
+            Theo dõi chi phí và trạng thái thanh toán.
         </p>
     </div>
 
     {% if hoa_dons %}
-    <div class="card border-0 shadow-sm invoice-card">
+    <div class="card border-0 shadow-sm">
         <div class="card-body p-3">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 invoice-table">
@@ -65,6 +50,8 @@
 
                             {% if la_benh_nhan %}
                             <th class="text-center">Mã QR</th>
+                            <th>Thao tác</th>
+                            {% elif la_yta %}
                             <th>Thao tác</th>
                             {% endif %}
                         </tr>
@@ -99,35 +86,32 @@
 
                             <td class="text-center text-nowrap">
                                 {% if hd.trangThai == 'Đã thanh toán' %}
-                                <span class="badge bg-success">
-                                    Đã thanh toán
-                                </span>
+                                <span class="badge bg-success">Đã thanh toán</span>
+                                {% elif hd.trangThai == 'Chờ xác nhận' %}
+                                <span class="badge bg-info text-dark">Chờ xác nhận</span>
                                 {% else %}
-                                <span class="badge bg-warning text-dark">
-                                    Chưa thanh toán
-                                </span>
+                                <span class="badge bg-warning text-dark">Chưa thanh toán</span>
                                 {% endif %}
                             </td>
 
                             {% if la_benh_nhan %}
-                            <td class="text-center" style="min-width: 140px;">
+                            <td class="text-center">
                                 {% if hd.trangThai != 'Đã thanh toán' %}
                                     {% if payment_qr_url %}
                                     <button
                                         type="button"
-                                        class="invoice-qr-button"
+                                        class="btn qr-button p-1 border rounded bg-white"
                                         data-bs-toggle="modal"
-                                        data-bs-target="#paymentQrModal"
-                                        aria-label="Phóng to mã QR thanh toán"
+                                        data-bs-target="#qrModal{{ hd.id }}"
+                                        aria-label="Phóng to mã QR"
                                     >
                                         <img
                                             src="{{ payment_qr_url }}"
                                             alt="Mã QR thanh toán"
-                                            class="invoice-qr-thumbnail"
+                                            class="qr-thumbnail"
                                         >
                                     </button>
-
-                                    <div class="small text-muted mt-2">
+                                    <div class="small text-muted mt-1">
                                         Bấm ảnh để phóng to
                                     </div>
                                     {% else %}
@@ -140,17 +124,26 @@
                                 {% endif %}
                             </td>
 
-                            <td style="min-width: 240px;">
-                                {% if hd.trangThai != 'Đã thanh toán' %}
-                                <div class="mb-2">
-                                    Số tiền cần chuyển:
-                                    <strong class="text-nowrap">
+                            <td style="min-width: 230px;">
+                                {% if hd.trangThai == 'Chưa thanh toán' %}
+                                <button
+                                    type="button"
+                                    class="btn btn-primary btn-sm mb-3"
+                                    data-bs-toggle="modal"
+                                    data-bs-target="#qrModal{{ hd.id }}"
+                                >
+                                    Thanh toán
+                                </button>
+
+                                <div class="small mb-2">
+                                    Chuyển:
+                                    <strong>
                                         {{ '{:,.0f}'.format(hd.tongTien or 0) }} VNĐ
                                     </strong>
                                 </div>
 
-                                <div class="small text-muted mb-3">
-                                    Nội dung chuyển khoản:
+                                <div class="small mb-3">
+                                    Nội dung:
                                     <code>HD-{{ '%06d'|format(hd.id) }}</code>
                                 </div>
 
@@ -160,16 +153,59 @@
                                         name="hoaDonId"
                                         value="{{ hd.id }}"
                                     >
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="bao_da_chuyen"
+                                    >
+                                    <button
+                                        type="submit"
+                                        class="btn btn-outline-primary btn-sm"
+                                    >
+                                        Tôi đã chuyển khoản
+                                    </button>
+                                </form>
+
+                                {% elif hd.trangThai == 'Chờ xác nhận' %}
+                                <span class="small text-muted">
+                                    Bạn đã báo chuyển khoản. Đang chờ Y tá xác nhận.
+                                </span>
+
+                                {% else %}
+                                <span class="small text-success">
+                                    Hóa đơn đã được xác nhận thanh toán.
+                                </span>
+                                {% endif %}
+                            </td>
+
+                            {% elif la_yta %}
+                            <td style="min-width: 230px;">
+                                {% if hd.trangThai == 'Chờ xác nhận' %}
+                                <form method="post" action="/hoaDon">
+                                    <input
+                                        type="hidden"
+                                        name="hoaDonId"
+                                        value="{{ hd.id }}"
+                                    >
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="xac_nhan"
+                                    >
                                     <button
                                         type="submit"
                                         class="btn btn-success btn-sm"
                                     >
-                                        Tôi đã thanh toán
+                                        Xác nhận đã nhận tiền
                                     </button>
                                 </form>
-                                {% else %}
+                                {% elif hd.trangThai == 'Đã thanh toán' %}
                                 <span class="small text-success">
-                                    Giao dịch đã được xác nhận
+                                    Đã xác nhận thanh toán.
+                                </span>
+                                {% else %}
+                                <span class="small text-muted">
+                                    Chưa có yêu cầu xác nhận.
                                 </span>
                                 {% endif %}
                             </td>
@@ -181,47 +217,102 @@
             </div>
         </div>
     </div>
-    {% else %}
-    <div class="alert alert-info shadow-sm">
-        Chưa có hóa đơn nào.
-    </div>
+
+    {% if total_pages > 1 %}
+    <nav class="mt-4" aria-label="Phân trang hóa đơn">
+        <ul class="pagination justify-content-center align-items-center">
+            <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                {% if page > 1 %}
+                <a
+                    class="page-link"
+                    href="{{ url_for('danh_sach_hoa_don_view', page=page - 1) }}"
+                >
+                    Trang trước
+                </a>
+                {% else %}
+                <span class="page-link">Trang trước</span>
+                {% endif %}
+            </li>
+
+            <li class="page-item disabled">
+                <span class="page-link">
+                    Trang {{ page }} / {{ total_pages }}
+                </span>
+            </li>
+
+            <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                {% if page < total_pages %}
+                <a
+                    class="page-link"
+                    href="{{ url_for('danh_sach_hoa_don_view', page=page + 1) }}"
+                >
+                    Trang sau
+                </a>
+                {% else %}
+                <span class="page-link">Trang sau</span>
+                {% endif %}
+            </li>
+        </ul>
+    </nav>
     {% endif %}
 
     {% if la_benh_nhan and payment_qr_url %}
-    <div
-        class="modal fade"
-        id="paymentQrModal"
-        tabindex="-1"
-        aria-labelledby="paymentQrModalLabel"
-        aria-hidden="true"
-    >
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content border-0 shadow">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="paymentQrModalLabel">
-                        Mã QR thanh toán
-                    </h5>
-                    <button
-                        type="button"
-                        class="btn-close"
-                        data-bs-dismiss="modal"
-                        aria-label="Đóng"
-                    ></button>
-                </div>
+        {% for hd in hoa_dons %}
+            {% if hd.trangThai != 'Đã thanh toán' %}
+            <div
+                class="modal fade"
+                id="qrModal{{ hd.id }}"
+                tabindex="-1"
+                aria-labelledby="qrModalLabel{{ hd.id }}"
+                aria-hidden="true"
+            >
+                <div class="modal-dialog modal-dialog-centered">
+                    <div class="modal-content border-0 shadow">
+                        <div class="modal-header">
+                            <h5
+                                class="modal-title"
+                                id="qrModalLabel{{ hd.id }}"
+                            >
+                                Thanh toán HD-{{ '%06d'|format(hd.id) }}
+                            </h5>
+                            <button
+                                type="button"
+                                class="btn-close"
+                                data-bs-dismiss="modal"
+                                aria-label="Đóng"
+                            ></button>
+                        </div>
 
-                <div class="modal-body text-center p-4">
-                    <img
-                        src="{{ payment_qr_url }}"
-                        alt="Mã QR thanh toán phóng to"
-                        class="img-fluid rounded"
-                        style="max-width: 100%; max-height: 70vh;"
-                    >
-                    <p class="text-muted small mt-3 mb-0">
-                        Quét mã bằng ứng dụng ngân hàng để chuyển khoản.
-                    </p>
+                        <div class="modal-body text-center p-4">
+                            <img
+                                src="{{ payment_qr_url }}"
+                                alt="Mã QR thanh toán"
+                                class="img-fluid rounded"
+                                style="max-height: 65vh;"
+                            >
+
+                            <p class="mt-3 mb-1">
+                                Số tiền:
+                                <strong>
+                                    {{ '{:,.0f}'.format(hd.tongTien or 0) }} VNĐ
+                                </strong>
+                            </p>
+
+                            <p class="text-muted mb-0">
+                                Nội dung chuyển khoản:
+                                HD-{{ '%06d'|format(hd.id) }}
+                            </p>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
+            {% endif %}
+        {% endfor %}
+    {% endif %}
+
+    {% else %}
+    <div class="alert alert-info shadow-sm">
+        Chưa có hóa đơn nào.
     </div>
     {% endif %}
 </div>
