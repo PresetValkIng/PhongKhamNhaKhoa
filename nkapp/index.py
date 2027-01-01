@@ -1,6 +1,6 @@
 import math
 import os
-from flask import render_template, request, redirect
+from flask import render_template, request, redirect, abort
 from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
@@ -143,6 +143,40 @@ def register_view():
 def settings_view():
     return render_template('settings.html')
 
+@app.route('/lapPhieuThanhToan', methods=['GET', 'POST'])
+def lap_phieu_thanh_toan_view():
+    if not current_user.is_authenticated:
+        return redirect('/login')
+
+    # Chặn các vai trò khác, kể cả khi họ tự nhập URL
+    if current_user.vaiTro != UserRoleEnum.YTA:
+        abort(403)
+
+    if request.method == 'POST':
+        phieu_kham_id = request.form.get('phieuKhamId', type=int)
+
+        if phieu_kham_id:
+            dao.tao_hoa_don(phieu_kham_id)
+
+        return redirect('/lapPhieuThanhToan')
+
+    phieu_chua_lap = []
+    for phieu in dao.load_phieu_chua_lap_hoa_don():
+        tien_kham, tien_thuoc = dao.tinh_tien_phieu_kham(phieu)
+        phieu_chua_lap.append({
+            'phieu': phieu,
+            'tien_kham': tien_kham,
+            'tien_thuoc': tien_thuoc,
+            'tong_tien': tien_kham + tien_thuoc
+        })
+
+    hoa_dons = dao.load_hoa_don()
+
+    return render_template(
+        'lapPhieuThanhToan.html',
+        phieu_chua_lap=phieu_chua_lap,
+        hoa_dons=hoa_dons
+    )
 
 if __name__ == '__main__':
     with app.app_context():

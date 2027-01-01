@@ -3,7 +3,7 @@ import hashlib
 from nkapp import app, db
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
-    UserRoleEnum, PhieuDatLich
+    UserRoleEnum, PhieuDatLich, HoaDonThanhToan, PhieuKhamBenh
 )
 
 def load_dich_vu(kw=None, page=1):
@@ -116,3 +116,63 @@ def tao_benh_nhan_moi(ho_ten, sdt, dia_chi=None, tao_tai_khoan=False):
         db.session.commit()
 
     return bn
+
+def tinh_tien(phieu_kham):
+    tien_kham = sum(
+        float(ct.loai_dich_vu.giaDichVu or 0)
+        for phieu_dich_vu in phieu_kham.phieuDichVus
+        for ct in phieu_dich_vu.chiTiets
+        if ct.loai_dich_vu
+    )
+
+    tien_thuoc = 0
+    if phieu_kham.donThuoc:
+        tien_thuoc = sum(
+            float(ct.thuoc.gia or 0) * int(ct.soLuong or 0
+        )
+            for ct in phieu_kham.donThuoc.chiTiets
+            if ct.thuoc
+            )
+
+    tam_tinh = tien_kham + tien_thuoc
+    tien_vat = round(tam_tinh * 0.10)
+    tong_thanh_toan = tam_tinh + tien_vat
+
+    return tien_kham, tien_thuoc, tien_vat, tong_thanh_toan
+
+def load_phieu_chua_lap_hoa_don():
+    return db.session.query(PhieuKhamBenh).outerjoin(
+        HoaDonThanhToan,
+        HoaDonThanhToan.phieuKhamBenh_id == PhieuKhamBenh.id
+    ).filter(
+        HoaDonThanhToan.id.is_(None)
+    ).order_by(PhieuKhamBenh.ngayKham.desc()).all()
+
+def tao_hoa_don(phieu_kham_id):
+    phieu_kham = db.session.get(PhieuKhamBenh, phieu_kham_id)
+
+    if not phieu_kham or phieu_kham.hoaDon:
+        return None
+
+    # Nhận 4 kết quả từ hàm tính tiền
+    tien_kham, tien_thuoc, tien_vat, tong = tinh_tien(phieu_kham)
+
+    # Gán các kết quả vào hóa đơn
+    hoa_don = HoaDonThanhToan(
+        phieuKhamBenh_id=phieu_kham.id,
+        tienKham=tien_kham,
+        tienThuoc=tien_thuoc,
+        tienVAT=tien_vat,
+        tongTien=tong,
+        phuongThucThanhToan='Chưa chọn',
+        trangThai='Chưa thanh toán'
+    )
+
+    db.session.add(hoa_don)
+    db.session.commit()
+    return hoa_don
+
+def load_hoa_don():
+    return db.session.query(HoaDonThanhToan).order_by(
+        HoaDonThanhToan.ngayLapHoaDon.desc()
+    ).all()

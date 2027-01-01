@@ -1,0 +1,52 @@
+{% extends 'layout/base.html' %}
+{% block title %}Lập phiếu thanh toán{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Lập phiếu thanh toán</h2>
+
+    <h4 class="mt-4">Phiếu khám chưa lập hóa đơn</h4>
+
+    {% if phieu_chua_lap %}
+    <table class="table table-bordered">
+        <thead>
+            <tr>
+                <th>Mã phiếu khám</th>
+                <th>Bệnh nhân</th>
+                <th>Ngày khám</th>
+                <th>Tiền điều trị</th>
+                <th>Tiền thuốc</th>
+                <th>Tổng tiền</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for item in phieu_chua_lap %}
+            <tr>
+                <td>{{ item.phieu.id }}</td>
+                <td>{{ item.phieu.benh_nhan.thongTin.hoTen }}</td>
+                <td>
+                    {{ item.phieu.ngayKham.strftime('%d/%m/%Y')
+                       if item.phieu.ngayKham else '' }}
+                </td>
+                <td>{{ '{:,.0f}'.format(item.tien_kham) }} VNĐ</td>
+                <td>{{ '{:,.0f}'.format(item.tien_thuoc) }} VNĐ</td>
+                <td>{{ '{:,.0f}'.format(item.tong_tien) }} VNĐ</td>
+                <td>
+                    <form method="post" action="/lapPhieuThanhToan">
+                        <input type="hidden" name="phieuKhamId"
+                               value="{{ item.phieu.id }}">
+                        <button type="submit" class="btn btn-success">
+                            Lập hóa đơn
+                        </button>
+                    </form>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p>Không có phiếu khám nào cần lập hóa đơn.</p>
+    {% endif %}
+</div>
+{% endblock %}
