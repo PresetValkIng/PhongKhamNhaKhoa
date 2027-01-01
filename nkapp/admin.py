@@ -23,6 +23,10 @@ class AdminModelView(ModelView):
     def is_accessible(self) -> bool:
         return current_user.is_authenticated and current_user.vaiTro == UserRoleEnum.ADMIN
 
+    def on_model_change(self, form, model, is_created):
+        if hasattr(model, 'matKhau') and model.matKhau and len(model.matKhau) != 32:
+            model.matKhau = str(hashlib.md5(model.matKhau.strip().encode('utf-8')).hexdigest())
+
 # 1. View Nhân Viên: chỉ lọc Admin / Nha sĩ / Y tá (bỏ bệnh nhân ra)
 class NhanVienView(AdminModelView):
     column_list = ['id', 'taiKhoan', 'thongTin', 'vaiTro', 'avatar']

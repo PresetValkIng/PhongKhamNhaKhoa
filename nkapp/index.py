@@ -5,6 +5,8 @@ from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
 from nkapp.models import UserRoleEnum , BenhNhan
+from datetime import datetime
+
 @app.route('/')
 def index():
     dich_vus = dao.load_dich_vu(kw=request.args.get('kw'),page=int(request.args.get('page', 1)))
@@ -64,51 +66,92 @@ def dat_lich_view():
         UserRoleEnum.ADMIN, UserRoleEnum.NHASI, UserRoleEnum.YTA
     )
 
+    ds_bac_si = dao.load_bac_si()
+    ds_dich_vu = dao.load_dich_vu_list()
+    err_msg = ''
+
     if la_nhan_vien:
-        kw = request.args.get('kw')
-        ds_benh_nhan = dao.load_benh_nhan_list(kw=kw)
+        ds_benh_nhan = dao.load_benh_nhan_list(kw=request.args.get('kw'))
         benh_nhan = None
 
         if request.method == 'POST':
             benh_nhan_id = request.form.get('benhNhanId')
-            if benh_nhan_id:
-                benh_nhan = db.session.query(BenhNhan).get(int(benh_nhan_id))
-            else:
-                ho_ten = request.form.get('hoTenMoi')
-                sdt = request.form.get('sdtMoi')
-                if ho_ten and sdt:
-                    benh_nhan = dao.tao_benh_nhan_moi(ho_ten=ho_ten, sdt=sdt)
+            ho_ten = request.form.get('hoTenMoi')
+            sdt = request.form.get('sdtMoi')
+            bac_si_id = request.form.get('bacSiId')
+            dich_vu_id = request.form.get('dichVuId')
+            ngay_hen = request.form.get('ngayHen')
+            gio_kham = request.form.get('gioKham')
 
-            if benh_nhan:
-                ngay_hen = request.form.get('ngayHen')
-                ca_hen = request.form.get('caHenKham')
-                if ngay_hen and ca_hen:
-                    dao.add_lich_hen(benh_nhan.id, ngay_hen, ca_hen)
-                    return redirect('/datLichKham')
+            if not (bac_si_id and dich_vu_id and ngay_hen and gio_kham):
+                err_msg = 'Vui lòng nhập đầy đủ Bác sĩ, Dịch vụ, Ngày và Giờ khám!'
+            elif not benh_nhan_id and not (ho_ten and sdt):
+                err_msg = 'Vui lòng chọn bệnh nhân có sẵn hoặc nhập Họ tên + SĐT!'
+            else:
+                # 1. Chuẩn hóa và kiểm tra trùng giờ / quá 5 lịch trước khi tạo bệnh nhân
+                gio_chuan = gio_kham[:5]
+                ngay_hen_dt = datetime.strptime(f"{ngay_hen} {gio_chuan}", "%Y-%m-%d %H:%M")
+                ok, loi = dao.kiem_tra_lich_hen(int(bac_si_id), ngay_hen_dt)
+
+                if not ok:
+                    err_msg = loi
+                else:
+                    # 2. Lấy bệnh nhân cũ hoặc tạo mới
+                    if benh_nhan_id:
+                        benh_nhan = db.session.query(BenhNhan).get(int(benh_nhan_id))
+                    else:
+                        benh_nhan = dao.tao_benh_nhan_moi(ho_ten=ho_ten, sdt=sdt)
+
+                    # 3. Lưu lịch
+                    if benh_nhan:
+                        ok, loi = dao.add_lich_hen(
+                            benh_nhan.id, int(bac_si_id), int(dich_vu_id), ngay_hen, gio_kham
+                        )
+                        if ok:
+                            return redirect('/datLichKham')
+                        err_msg = loi
 
         lich_hens = dao.load_lich_hen(current_user)
-        return render_template('datLichKham.html',
-                               la_nhan_vien=True,
-                               ds_benh_nhan=ds_benh_nhan,
-                               benh_nhan=None,
-                               lich_hens=lich_hens)
+        return render_template(
+            'datLichKham.html',
+            la_nhan_vien=True,
+            ds_benh_nhan=ds_benh_nhan,
+            ds_bac_si=ds_bac_si,
+            ds_dich_vu=ds_dich_vu,
+            lich_hens=lich_hens,
+            benh_nhan=None,
+            err_msg=err_msg
+        )
 
     else:
-        # Bệnh nhân: tự lấy hoặc tạo hồ sơ BenhNhan nếu thiếu
         benh_nhan = dao.get_benh_nhan_by_user(current_user)
-
         if request.method == 'POST' and benh_nhan:
+            bac_si_id = request.form.get('bacSiId')
+            dich_vu_id = request.form.get('dichVuId')
             ngay_hen = request.form.get('ngayHen')
-            ca_hen = request.form.get('caHenKham')
-            if ngay_hen and ca_hen:
-                dao.add_lich_hen(benh_nhan.id, ngay_hen, ca_hen)
-                return redirect('/datLichKham')
+            gio_kham = request.form.get('gioKham')
+
+            if not (bac_si_id and dich_vu_id and ngay_hen and gio_kham):
+                err_msg = 'Vui lòng nhập đầy đủ thông tin!'
+            else:
+                ok, loi = dao.add_lich_hen(
+                    benh_nhan.id, int(bac_si_id), int(dich_vu_id), ngay_hen, gio_kham
+                )
+                if ok:
+                    return redirect('/datLichKham')
+                err_msg = loi
 
         lich_hens = dao.load_lich_hen(current_user)
-        return render_template('datLichKham.html',
-                               la_nhan_vien=False,
-                               benh_nhan=benh_nhan,
-                               lich_hens=lich_hens)
+        return render_template(
+            'datLichKham.html',
+            la_nhan_vien=False,
+            benh_nhan=benh_nhan,
+            ds_bac_si=ds_bac_si,
+            ds_dich_vu=ds_dich_vu,
+            lich_hens=lich_hens,
+            err_msg=err_msg
+        )
+
 @app.route('/xemLichKham')
 def lich_kham_view():
     if not current_user.is_authenticated:
