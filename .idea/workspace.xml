@@ -4,12 +4,7 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
-    <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="">
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/index.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/LapPhieuDieuTri.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/LapPhieuDieuTri.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/LapPhieuThuoc.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/LapPhieuThuoc.html" afterDir="false" />
-    </list>
+    <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="" />
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -363,7 +358,7 @@
       <workItem from="1798782774864" duration="12900000" />
       <workItem from="1798797464506" duration="2526000" />
       <workItem from="1798803282102" duration="72000" />
-      <workItem from="1798806498919" duration="5431000" />
+      <workItem from="1798806498919" duration="6192000" />
     </task>
     <servers />
   </component>
