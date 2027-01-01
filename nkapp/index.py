@@ -4,7 +4,7 @@ from flask import render_template, request, redirect, abort
 from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
-from nkapp.models import UserRoleEnum , BenhNhan
+from nkapp.models import ( UserRoleEnum , BenhNhan, HoaDonThanhToan, PhieuKhamBenh )
 from datetime import datetime
 
 @app.route('/')
@@ -191,7 +191,7 @@ def lap_phieu_thanh_toan_view():
     if not current_user.is_authenticated:
         return redirect('/login')
 
-    # Chặn các vai trò khác, kể cả khi họ tự nhập URL
+    # Chặn các vai trò khác truy cập trang lập hóa đơn
     if current_user.vaiTro != UserRoleEnum.YTA:
         abort(403)
 
@@ -199,18 +199,26 @@ def lap_phieu_thanh_toan_view():
         phieu_kham_id = request.form.get('phieuKhamId', type=int)
 
         if phieu_kham_id:
-            dao.tao_hoa_don(phieu_kham_id)
+            hoa_don = dao.tao_hoa_don(phieu_kham_id)
 
+            # Tạo thành công thì sang danh sách hóa đơn
+            if hoa_don:
+                return redirect('/hoaDon')
+
+        # Không tạo được thì quay lại trang lập hóa đơn
         return redirect('/lapPhieuThanhToan')
 
     phieu_chua_lap = []
+
     for phieu in dao.load_phieu_chua_lap_hoa_don():
-        tien_kham, tien_thuoc = dao.tinh_tien_phieu_kham(phieu)
+        tien_kham, tien_thuoc, tien_vat, tong = dao.tinh_tien(phieu)
+
         phieu_chua_lap.append({
             'phieu': phieu,
             'tien_kham': tien_kham,
             'tien_thuoc': tien_thuoc,
-            'tong_tien': tien_kham + tien_thuoc
+            'tien_vat': tien_vat,
+            'tong_tien': tong
         })
 
     hoa_dons = dao.load_hoa_don()
@@ -219,6 +227,68 @@ def lap_phieu_thanh_toan_view():
         'lapPhieuThanhToan.html',
         phieu_chua_lap=phieu_chua_lap,
         hoa_dons=hoa_dons
+    )
+
+@app.route('/hoaDon', methods=['GET', 'POST'])
+def danh_sach_hoa_don_view():
+    if not current_user.is_authenticated:
+        return redirect('/login')
+
+    vai_tro = current_user.vaiTro
+
+    # Chỉ Y tá và Bệnh nhân dùng được trang này
+    if vai_tro not in (UserRoleEnum.YTA, UserRoleEnum.BENHNHAN):
+        abort(403)
+
+    # Bệnh nhân bấm xác nhận đã thanh toán
+    if request.method == 'POST':
+        if vai_tro != UserRoleEnum.BENHNHAN:
+            abort(403)
+
+        hoa_don_id = request.form.get('hoaDonId', type=int)
+        benh_nhan = dao.get_benh_nhan_by_user(current_user)
+        hoa_don = db.session.get(HoaDonThanhToan, hoa_don_id)
+
+        # Bảo đảm hóa đơn thuộc về chính bệnh nhân đang đăng nhập
+        if (
+            not benh_nhan
+            or not hoa_don
+            or hoa_don.phieu_kham_benh.benhNhan_id != benh_nhan.id
+        ):
+            abort(404)
+
+        hoa_don.trangThai = 'Đã thanh toán'
+        db.session.commit()
+
+        return redirect('/hoaDon')
+
+    # Tạo danh sách hóa đơn
+    query = db.session.query(HoaDonThanhToan).join(
+        PhieuKhamBenh,
+        HoaDonThanhToan.phieuKhamBenh_id == PhieuKhamBenh.id
+    )
+
+    if vai_tro == UserRoleEnum.BENHNHAN:
+        # Bệnh nhân chỉ xem hóa đơn của mình
+        benh_nhan = dao.get_benh_nhan_by_user(current_user)
+
+        if benh_nhan:
+            query = query.filter(
+                PhieuKhamBenh.benhNhan_id == benh_nhan.id
+            )
+        else:
+            query = query.filter(HoaDonThanhToan.id == -1)
+
+    # Y tá không bị lọc theo bệnh nhân nên xem được tất cả hóa đơn
+    hoa_dons = query.order_by(
+        HoaDonThanhToan.ngayLapHoaDon.desc()
+    ).all()
+
+    return render_template(
+        'hoaDon.html',
+        hoa_dons=hoa_dons,
+        la_benh_nhan=(vai_tro == UserRoleEnum.BENHNHAN),
+        payment_qr_url=app.config.get('PAYMENT_QR_URL')
     )
 
 if __name__ == '__main__':

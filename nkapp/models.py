@@ -87,16 +87,21 @@ class PhieuKhamBenh(BaseModel):
 
 class HoaDonThanhToan(BaseModel):
     __tablename__ = 'hoa_don_thanh_toan'
-    phieuKhamBenh_id = Column(Integer, ForeignKey(PhieuKhamBenh.id), unique=True, nullable=False)
+
+    phieuKhamBenh_id = Column(
+        Integer,
+        ForeignKey(PhieuKhamBenh.id),
+        unique=True,
+        nullable=False
+    )
     tienKham = Column(Float, default=0)
     tienThuoc = Column(Float, default=0)
+    tienVAT = Column(Float, default=0)
     tongTien = Column(Float, default=0)
     ngayLapHoaDon = Column(DateTime, default=datetime.now)
     phuongThucThanhToan = Column(String(50))
     trangThai = Column(String(50))
     payUrl = Column(String(255))
-
-
 
 class DanhMucThuoc(BaseModel):
     __tablename__ = 'danh_muc_thuoc'
