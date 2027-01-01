@@ -1,77 +1,11 @@
-from datetime import datetime
+from datetime import datetime, timedelta
 import hashlib
 from nkapp import app, db
-from sqlalchemy import func
+from sqlalchemy.exc import IntegrityError
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
     UserRoleEnum, PhieuDatLich, HoaDonThanhToan, PhieuKhamBenh
 )
-def load_bac_si():
-    return db.session.query(NhanVien).filter(
-        NhanVien.vaiTro == UserRoleEnum.NHASI
-    ).all()
-def load_dich_vu_list():
-    return db.session.query(LoaiDichVu).all()
-
-def kiem_tra_lich_hen(bac_si_id, ngay_hen):
-    # 1. Không cho phép trùng giờ (cùng bác sĩ, cùng ngày + giờ)
-    trung = db.session.query(PhieuDatLich).filter(
-        PhieuDatLich.nhanVien_id == bac_si_id,
-        PhieuDatLich.ngayHen == ngay_hen
-    ).first()
-    if trung:
-        return False, 'Bác sĩ đã có lịch vào giờ này! Vui lòng chọn giờ khác.'
-
-    # 2. Mỗi bác sĩ tối đa 5 lịch khám/ngày
-    so_lich = db.session.query(func.count(PhieuDatLich.id)).filter(
-        PhieuDatLich.nhanVien_id == bac_si_id,
-        func.date(PhieuDatLich.ngayHen) == ngay_hen.date()
-    ).scalar()
-    if so_lich >= 5:
-        return False, 'Bác sĩ đã đạt tối đa 5 lịch khám trong ngày này!'
-
-    return True, ''
-
-
-def kiem_tra_lich_hen(bac_si_id, ngay_hen):
-    # 1. Không cho phép trùng giờ (cùng bác sĩ, cùng ngày + giờ)
-    trung = db.session.query(PhieuDatLich).filter(
-        PhieuDatLich.nhanVien_id == bac_si_id,
-        PhieuDatLich.ngayHen == ngay_hen
-    ).first()
-    if trung:
-        return False, 'Bác sĩ đã có lịch vào giờ này! Vui lòng chọn giờ khác.'
-
-    # 2. Mỗi bác sĩ tối đa 5 lịch khám/ngày
-    so_lich = db.session.query(func.count(PhieuDatLich.id)).filter(
-        PhieuDatLich.nhanVien_id == bac_si_id,
-        func.date(PhieuDatLich.ngayHen) == ngay_hen.date()
-    ).scalar()
-    if so_lich >= 5:
-        return False, 'Bác sĩ đã đạt tối đa 5 lịch khám trong ngày này!'
-
-    return True, ''
-
-
-def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham_str):
-    # Chuẩn hóa giờ về HH:MM (tránh trường hợp trình duyệt trả HH:MM:SS)
-    gio_chuan = gio_kham_str[:5]
-    ngay_hen = datetime.strptime(f"{ngay_hen_str} {gio_chuan}", "%Y-%m-%d %H:%M")
-
-    hop_le, loi = kiem_tra_lich_hen(bac_si_id, ngay_hen)
-    if not hop_le:
-        return False, loi
-
-    lh = PhieuDatLich(
-        benhNhan_id=benh_nhan_id,
-        nhanVien_id=bac_si_id,
-        loaiDichVu_id=dich_vu_id,
-        ngayHen=ngay_hen,
-        caHenKham=gio_chuan
-    )
-    db.session.add(lh)
-    db.session.commit()
-    return True, ''
 
 def load_dich_vu(kw=None, page=1):
     query = db.session.query(LoaiDichVu)
@@ -84,6 +18,67 @@ def load_dich_vu(kw=None, page=1):
 def count_dich_vu():
     return db.session.query(LoaiDichVu).count()
 
+def load_bac_si():
+    return db.session.query(NhanVien).filter(
+        NhanVien.vaiTro == UserRoleEnum.NHASI
+    ).all()
+
+
+def load_dich_vu_list():
+    return db.session.query(LoaiDichVu).order_by(
+        LoaiDichVu.tenDichVu
+    ).all()
+
+def kiem_tra_lich_hen(bac_si_id, ngay_hen_dt):
+    query = db.session.query(PhieuDatLich).filter(
+        PhieuDatLich.nhanVien_id == bac_si_id
+    )
+
+    if query.filter(PhieuDatLich.ngayHen == ngay_hen_dt).first():
+        return False, "Bác sĩ đã có lịch hẹn vào giờ này."
+
+    dau_ngay = datetime.combine(ngay_hen_dt.date(), datetime.min.time())
+    dau_ngay_sau = dau_ngay + timedelta(days=1)
+
+    so_lich = query.filter(
+        PhieuDatLich.ngayHen >= dau_ngay,
+        PhieuDatLich.ngayHen < dau_ngay_sau,
+    ).count()
+
+    if so_lich >= 5:
+        return False, "Bác sĩ đã đủ 5 lịch hẹn trong ngày."
+
+    return True, None
+
+
+def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
+    try:
+        ngay_hen = datetime.strptime(
+            f"{ngay_hen_str} {gio_kham[:5]}",
+            "%Y-%m-%d %H:%M",
+        )
+    except (TypeError, ValueError):
+        return False, "Ngày hoặc giờ khám không hợp lệ."
+
+    ok, loi = kiem_tra_lich_hen(bac_si_id, ngay_hen)
+    if not ok:
+        return False, loi
+
+    try:
+        lich_hen = PhieuDatLich(
+            benhNhan_id=benh_nhan_id,
+            nhanVien_id=bac_si_id,
+            loaiDichVu_id=dich_vu_id,
+            ngayHen=ngay_hen,
+            caHenKham=gio_kham[:5],
+        )
+        db.session.add(lich_hen)
+        db.session.commit()
+        return True, None
+    except IntegrityError:
+        db.session.rollback()
+        return False, "Không thể lưu lịch hẹn. Vui lòng kiểm tra lại thông tin."
+
 def authenticate(username, password):
     password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
     return db.session.query(NhanVien).filter(
@@ -95,28 +90,49 @@ def get_user_by_id(user_id):
     return db.session.query(NhanVien).get(user_id)
 
 def add_user(name, username, password, avatar=None):
-    hashed_password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
+    username = username.strip()
 
-    # 1. Tạo thông tin cá nhân
-    tt = ThongTinCaNhan(hoTen=name.strip()[:150])
-    db.session.add(tt)
-    db.session.commit()
+    # Chặn tài khoản đã tồn tại trước khi tạo thông tin cá nhân
+    if db.session.query(NhanVien).filter_by(taiKhoan=username).first():
+        return False
 
-    # 2. Tạo tài khoản đăng nhập (vai trò Bệnh nhân)
-    u = NhanVien(
-        taiKhoan=username,
-        thongTinCaNhan_id=tt.id,
-        matKhau=hashed_password,
-        vaiTro=UserRoleEnum.BENHNHAN,
-        avatar=avatar
-    )
-    db.session.add(u)
-    db.session.commit()
+    try:
+        hashed_password = str(
+            hashlib.md5(password.strip().encode("utf-8")).hexdigest()
+        )
 
-    # 3. Tạo luôn hồ sơ Bệnh nhân để đặt lịch khám
-    bn = BenhNhan(thongTinCaNhan_id=tt.id)
-    db.session.add(bn)
-    db.session.commit()
+        # Tạo thông tin cá nhân
+        tt = ThongTinCaNhan(hoTen=name.strip()[:150])
+        db.session.add(tt)
+        db.session.flush()  # Lấy tt.id mà chưa commit giao dịch
+
+        # Tạo tài khoản đăng nhập
+        u = NhanVien(
+            taiKhoan=username,
+            thongTinCaNhan_id=tt.id,
+            matKhau=hashed_password,
+            vaiTro=UserRoleEnum.BENHNHAN,
+            avatar=avatar,
+        )
+
+        # Tạo hồ sơ bệnh nhân
+        bn = BenhNhan(thongTinCaNhan_id=tt.id)
+
+        db.session.add_all([u, bn])
+        db.session.commit()
+        return True
+
+    except IntegrityError:
+        db.session.rollback()
+
+        # Xử lý trường hợp tài khoản vừa được thêm đồng thời ở nơi khác
+        if db.session.query(NhanVien).filter_by(taiKhoan=username).first():
+            return False
+        raise
+
+    except Exception:
+        db.session.rollback()
+        raise
 
 def get_benh_nhan_by_user(user):
     bn = db.session.query(BenhNhan).filter(
@@ -141,24 +157,31 @@ def load_lich_hen(user):
         ).order_by(PhieuDatLich.ngayHen.desc()).all()
     return []
 
-def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham_str):
-    # Gộp ngày + giờ thành datetime
-    ngay_hen = datetime.strptime(f"{ngay_hen_str} {gio_kham_str}", "%Y-%m-%d %H:%M")
+def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
+    try:
+        ngay_hen = datetime.strptime(
+            f"{ngay_hen_str} {gio_kham[:5]}",
+            "%Y-%m-%d %H:%M",
+        )
 
-    hop_le, loi = kiem_tra_lich_hen(bac_si_id, ngay_hen)
-    if not hop_le:
-        return False, loi
+        lich_hen = PhieuDatLich(
+            benhNhan_id=benh_nhan_id,
+            nhanVien_id=bac_si_id,
+            loaiDichVu_id=dich_vu_id,
+            ngayHen=ngay_hen,
+            caHenKham=gio_kham[:5],
+        )
 
-    lh = PhieuDatLich(
-        benhNhan_id=benh_nhan_id,
-        nhanVien_id=bac_si_id,
-        loaiDichVu_id=dich_vu_id,
-        ngayHen=ngay_hen,
-        caHenKham=gio_kham_str
-    )
-    db.session.add(lh)
-    db.session.commit()
-    return True, ''
+        db.session.add(lich_hen)
+        db.session.commit()
+        return True, None
+
+    except (TypeError, ValueError):
+        db.session.rollback()
+        return False, "Ngày hoặc giờ khám không hợp lệ."
+    except IntegrityError:
+        db.session.rollback()
+        return False, "Không thể lưu lịch hẹn. Vui lòng kiểm tra lại thông tin."
 
 def load_benh_nhan_list(kw=None):
     query = db.session.query(BenhNhan).join(ThongTinCaNhan)
