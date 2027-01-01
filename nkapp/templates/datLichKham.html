@@ -15,7 +15,9 @@
                 </div>
                 <div class="card-body">
                     <form method="post" action="/datLichKham">
+
                         {% if la_nhan_vien %}
+                            <!-- Chọn bệnh nhân có sẵn -->
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Bệnh nhân có sẵn:</label>
                                 <select name="benhNhanId" class="form-select">
@@ -25,13 +27,23 @@
                                     {% endfor %}
                                 </select>
                             </div>
+
+                            <!-- Hoặc tạo bệnh nhân mới tại quầy -->
                             <div class="mb-3">
-                                <label class="form-label fw-bold">Hoặc tạo mới:</label>
-                                <input type="text" name="hoTenMoi" class="form-control mb-2" placeholder="Họ tên bệnh nhân" />
-                                <input type="text" name="sdtMoi" class="form-control" placeholder="Số điện thoại" />
+                                <label for="ho_ten" class="form-label fw-bold">Hoặc tạo bệnh nhân mới:</label>
+                                <input type="text" class="form-control mb-2" id="ho_ten" name="hoTenMoi" placeholder="Nhập họ và tên bệnh nhân" />
+                                <input type="text" class="form-control" name="sdtMoi" placeholder="Số điện thoại" />
+                            </div>
+                       {% elif benh_nhan %}
+                            <div class="mb-3">
+                                <label for="hoTen" class="form-label fw-bold">Họ tên:</label>
+                                <input type="text" class="form-control" id="hoTen" name="hoTen"
+                                        placeholder="Nhập họ và tên" required />
                             </div>
                         {% else %}
-                            <p>Họ tên: <strong>{{ benh_nhan.thongTin.hoTen }}</strong></p>
+                            <div class="alert alert-warning">
+                                Tài khoản chưa có hồ sơ bệnh nhân.
+                            </div>
                         {% endif %}
 
                         <div class="mb-3">
