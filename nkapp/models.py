@@ -103,6 +103,19 @@ class DanhMucThuoc(BaseModel):
     ten = Column(String(100), nullable=False)
     thuocs = relationship('Thuoc', backref='danh_muc_thuoc', lazy=True)
 
+class PhieuThuoc(BaseModel):
+    __tablename__ = 'phieu_thuoc'
+    phieuKhamBenh_id = Column(Integer, ForeignKey('phieu_kham_benh.id'), nullable=False)
+    thuoc_id = Column(Integer, ForeignKey('thuoc.id'), nullable=False)
+    soLuong = Column(Integer, default=1)
+    donGia = Column(Float, default=0)
+    thanhTien = Column(Float, default=0)
+
+    thuoc = relationship('Thuoc', backref='phieu_thuocs', lazy=True)
+    phieu_kham_benh = relationship('PhieuKhamBenh', backref='phieu_thuocs', lazy=True)
+
+    def __str__(self):
+        return f"{self.thuoc.ten if self.thuoc else ''} x {self.soLuong}"
 
 class Thuoc(BaseModel):
     __tablename__ = 'thuoc'
@@ -170,8 +183,8 @@ class PhieuDatLich(BaseModel):
     nhanVien_id = Column(Integer, ForeignKey(NhanVien.id), nullable=True)     # Bác sĩ khám
     loaiDichVu_id = Column(Integer, ForeignKey(LoaiDichVu.id), nullable=True) # Dịch vụ
     ngayDat = Column(DateTime, default=datetime.now)
-    ngayHen = Column(DateTime, nullable=False)  # Lưu cả ngày + giờ khám
-    caHenKham = Column(String(50))              # Có thể lưu giờ dạng "09:00" hoặc ghi chú ca
+    ngayHen = Column(DateTime, nullable=False)
+    caHenKham = Column(String(50))
 
     # Quan hệ để template lấy tên bác sĩ / dịch vụ dễ dàng
     bac_si = relationship('NhanVien', foreign_keys=[nhanVien_id], backref='lich_hen_bac_si', lazy=True)
