@@ -5,18 +5,17 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.idea/PhongKhamNhaKhoa.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/PhongKhamNhaKhoa.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/__init__.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/__init__.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/admin.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/admin.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/dao.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/index.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/models.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/datLichKham.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/datLichKham.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/LapPhieuDieuTri.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/LapPhieuDieuTri.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/LapPhieuThuoc.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/LapPhieuThuoc.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/templates/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/layout/base.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/layout/base.html" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/nkapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/layout/header.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/lichChiTiet.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/lichKham.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/profile.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/profile.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/nkapp/templates/settings.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/settings.html" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -59,61 +58,61 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.5473415091024183" />
-      <entry key="MS500" value="3.320483733657709" />
-      <entry key="S2" value="6.705251664999854" />
-      <entry key="S5" value="10.021185770223951" />
-      <entry key="S10" value="12.303549896099486" />
-      <entry key="S30" value="14.55153683595303" />
-      <entry key="S60" value="15.243770966347737" />
-      <entry key="M2" value="15.613477603179307" />
-      <entry key="M5" value="16.054214395635945" />
-      <entry key="M10" value="20.887701390235115" />
-      <entry key="M15" value="31.01735338629752" />
-      <entry key="M30" value="65.7201218410538" />
-      <entry key="H1" value="118.33211320766978" />
-      <entry key="H2" value="209.54551491973464" />
-      <entry key="H4" value="394.35429446192467" />
-      <entry key="D1" value="928.9265676768879" />
-      <entry key="W1" value="1108.106169475483" />
+      <entry key="MS100" value="1.0" />
+      <entry key="MS500" value="1.0000000000028073" />
+      <entry key="S2" value="1.0012944006963982" />
+      <entry key="S5" value="1.069983857470583" />
+      <entry key="S10" value="1.2697324623762083" />
+      <entry key="S30" value="1.8228978634212192" />
+      <entry key="S60" value="2.3035649450942106" />
+      <entry key="M2" value="2.8576135518318537" />
+      <entry key="M5" value="4.124782361938759" />
+      <entry key="M10" value="6.41073776756681" />
+      <entry key="M15" value="9.127603993173501" />
+      <entry key="M30" value="19.811448329979246" />
+      <entry key="H1" value="49.68497583681589" />
+      <entry key="H2" value="127.77852591447423" />
+      <entry key="H4" value="304.18331421416457" />
+      <entry key="D1" value="966.8291186513125" />
+      <entry key="W1" value="1231.8039339957459" />
     </decayedCancelled>
     <decayedSelected>
-      <entry key="MS100" value="1.611676172026461E-20" />
-      <entry key="MS500" value="1.1001592561167358E-4" />
-      <entry key="S2" value="0.10241507544288002" />
-      <entry key="S5" value="0.4019254953715756" />
-      <entry key="S10" value="0.633975942265616" />
-      <entry key="S30" value="0.8590615065376183" />
-      <entry key="S60" value="0.926855709665034" />
-      <entry key="M2" value="0.9627342623738673" />
-      <entry key="M5" value="0.9905912807335359" />
-      <entry key="M10" value="1.145186498916892" />
-      <entry key="M15" value="1.5063225638633788" />
-      <entry key="M30" value="2.9218317190854046" />
-      <entry key="H1" value="5.111348199007384" />
-      <entry key="H2" value="7.579315997348848" />
-      <entry key="H4" value="10.548875860949229" />
-      <entry key="D1" value="17.40469700031751" />
-      <entry key="W1" value="19.58923730842307" />
+      <entry key="MS100" value="2.244615751279512E-216" />
+      <entry key="MS500" value="7.417002087425833E-44" />
+      <entry key="S2" value="1.6502779628342636E-11" />
+      <entry key="S5" value="4.864327877279573E-5" />
+      <entry key="S10" value="0.006974710547168363" />
+      <entry key="S30" value="0.19725035744984284" />
+      <entry key="S60" value="0.5157819136868865" />
+      <entry key="M2" value="0.9427110480506802" />
+      <entry key="M5" value="1.548028146992528" />
+      <entry key="M10" value="2.2107963906764567" />
+      <entry key="M15" value="2.9025624864850568" />
+      <entry key="M30" value="5.690139402992635" />
+      <entry key="H1" value="11.956395620876558" />
+      <entry key="H2" value="21.30672561096253" />
+      <entry key="H4" value="31.42575030314171" />
+      <entry key="D1" value="49.626742812595936" />
+      <entry key="W1" value="54.99515012259704" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="1.090576570202158" />
-      <entry key="MS500" value="3.065118424385056" />
-      <entry key="S2" value="6.58231183289279" />
-      <entry key="S5" value="10.250349193549583" />
-      <entry key="S10" value="12.82282789906255" />
-      <entry key="S30" value="15.363380634978723" />
-      <entry key="S60" value="16.145666331622532" />
-      <entry key="M2" value="16.56337370377718" />
-      <entry key="M5" value="17.039439927819114" />
-      <entry key="M10" value="22.028636669411885" />
-      <entry key="M15" value="32.51836688185536" />
-      <entry key="M30" value="68.63421594640846" />
-      <entry key="H1" value="123.43539781936424" />
-      <entry key="H2" value="217.1182708517321" />
-      <entry key="H4" value="404.89839676884634" />
-      <entry key="D1" value="946.3299370128464" />
-      <entry key="W1" value="1127.6951938493576" />
+      <entry key="MS100" value="0.028755864082027342" />
+      <entry key="MS500" value="0.4917510370145239" />
+      <entry key="S2" value="0.8384941902220722" />
+      <entry key="S5" value="0.9967971530781337" />
+      <entry key="S10" value="1.2316417891546299" />
+      <entry key="S30" value="1.9892009572590486" />
+      <entry key="S60" value="2.792394584812776" />
+      <entry key="M2" value="3.7787869988420137" />
+      <entry key="M5" value="5.659080504227061" />
+      <entry key="M10" value="8.611790591143887" />
+      <entry key="M15" value="12.021747115262906" />
+      <entry key="M30" value="25.49346304502718" />
+      <entry key="H1" value="61.63251723652335" />
+      <entry key="H2" value="149.0765931581126" />
+      <entry key="H4" value="335.6019516400722" />
+      <entry key="D1" value="1016.4536630923515" />
+      <entry key="W1" value="1286.7987235477624" />
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -139,6 +138,7 @@
     &quot;JavaScript Debug.index.html (1).executor&quot;: &quot;Run&quot;,
     &quot;JavaScript Debug.index.html.executor&quot;: &quot;Run&quot;,
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.dao.executor&quot;: &quot;Run&quot;,
     &quot;Python.index (1).executor&quot;: &quot;Run&quot;,
     &quot;Python.index (2).executor&quot;: &quot;Run&quot;,
     &quot;Python.index.executor&quot;: &quot;Run&quot;,
@@ -147,6 +147,7 @@
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;th&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;D:/Coding For Open University/CongNghePhanMem/PhongKhamNhaKhoa&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -176,9 +177,6 @@
     </key>
   </component>
   <component name="RunManager" selected="Python.index (2)">
-    <configuration name="index.html (1)" type="JavascriptDebugType" temporary="true" nameIsGenerated="true" uri="http://localhost:63342/PhongKhamNhaKhoa/app/templates/index.html" useBuiltInWebServerPort="true">
-      <method v="2" />
-    </configuration>
     <configuration name="PhongKhamNhaKhoa" type="PythonConfigurationType" factoryName="Python">
       <module name="PhongKhamNhaKhoa" />
       <option name="ENV_FILES" value="" />
@@ -204,6 +202,31 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+    <configuration name="dao" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+      <module name="PhongKhamNhaKhoa" />
+      <option name="ENV_FILES" value="" />
+      <option name="INTERPRETER_OPTIONS" value="" />
+      <option name="PARENT_ENVS" value="true" />
+      <envs>
+        <env name="PYTHONUNBUFFERED" value="1" />
+      </envs>
+      <option name="SDK_HOME" value="" />
+      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/nkapp" />
+      <option name="IS_MODULE_SDK" value="true" />
+      <option name="ADD_CONTENT_ROOTS" value="true" />
+      <option name="ADD_SOURCE_ROOTS" value="true" />
+      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/nkapp/dao.py" />
+      <option name="PARAMETERS" value="" />
+      <option name="SHOW_COMMAND_LINE" value="false" />
+      <option name="EMULATE_TERMINAL" value="false" />
+      <option name="MODULE_MODE" value="false" />
+      <option name="REDIRECT_INPUT" value="false" />
+      <option name="INPUT_FILE" value="" />
+      <method v="2" />
+    </configuration>
     <configuration name="index (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="PhongKhamNhaKhoa" />
       <option name="ENV_FILES" value="" />
@@ -213,7 +236,6 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="SDK_NAME" value="D:\Coding For Open University\PhongKhamNhaKhoa\.venv" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/app" />
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
@@ -255,31 +277,6 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
-    <configuration name="index" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
-      <module name="PhongKhamNhaKhoa" />
-      <option name="ENV_FILES" value="" />
-      <option name="INTERPRETER_OPTIONS" value="" />
-      <option name="PARENT_ENVS" value="true" />
-      <envs>
-        <env name="PYTHONUNBUFFERED" value="1" />
-      </envs>
-      <option name="SDK_HOME" value="" />
-      <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/app" />
-      <option name="IS_MODULE_SDK" value="true" />
-      <option name="ADD_CONTENT_ROOTS" value="true" />
-      <option name="ADD_SOURCE_ROOTS" value="true" />
-      <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
-      <option name="RUN_TOOL" value="" />
-      <option name="RUN_AS_SCRIPT" value="" />
-      <option name="SCRIPT_NAME" value="D:\Coding For Open University\PhongKhamNhaKhoa\app\index.py" />
-      <option name="PARAMETERS" value="" />
-      <option name="SHOW_COMMAND_LINE" value="false" />
-      <option name="EMULATE_TERMINAL" value="false" />
-      <option name="MODULE_MODE" value="false" />
-      <option name="REDIRECT_INPUT" value="false" />
-      <option name="INPUT_FILE" value="" />
-      <method v="2" />
-    </configuration>
     <configuration name="models (1)" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="PhongKhamNhaKhoa" />
       <option name="ENV_FILES" value="" />
@@ -313,7 +310,6 @@
         <env name="PYTHONUNBUFFERED" value="1" />
       </envs>
       <option name="SDK_HOME" value="" />
-      <option name="SDK_NAME" value="D:\Coding For Open University\PhongKhamNhaKhoa\.venv" />
       <option name="WORKING_DIRECTORY" value="$PROJECT_DIR$/app" />
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
@@ -334,10 +330,10 @@
     <recent_temporary>
       <list>
         <item itemvalue="Python.index (2)" />
+        <item itemvalue="Python.dao" />
         <item itemvalue="Python.models (1)" />
         <item itemvalue="Python.index (1)" />
         <item itemvalue="Python.models" />
-        <item itemvalue="JavaScript Debug.index.html (1)" />
       </list>
     </recent_temporary>
   </component>
@@ -369,6 +365,9 @@
       <workItem from="1797484814494" duration="1723000" />
       <workItem from="1797919151718" duration="4475000" />
       <workItem from="1798010832784" duration="11000" />
+      <workItem from="1798299295258" duration="2987000" />
+      <workItem from="1798557029725" duration="1253000" />
+      <workItem from="1798782774864" duration="12900000" />
     </task>
     <servers />
   </component>
@@ -386,22 +385,12 @@
       </map>
     </option>
   </component>
-  <component name="XDebuggerManager">
-    <breakpoint-manager>
-      <breakpoints>
-        <line-breakpoint enabled="true" suspend="THREAD" type="python-line">
-          <url>file://$PROJECT_DIR$/nkapp/admin.py</url>
-          <line>10</line>
-          <option name="timeStamp" value="1" />
-        </line-breakpoint>
-      </breakpoints>
-    </breakpoint-manager>
-  </component>
   <component name="com.intellij.coverage.CoverageDataManagerImpl">
-    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__1_.coverage" NAME="index (1) Coverage Results" MODIFIED="1796375126708" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
-    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__2_.coverage" NAME="index (2) Coverage Results" MODIFIED="1797926039029" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index.coverage" NAME="index Coverage Results" MODIFIED="1796367158842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nhaKhoa" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__2_.coverage" NAME="index (2) Coverage Results" MODIFIED="1798782958421" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models.coverage" NAME="models Coverage Results" MODIFIED="1796375054253" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
     <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$models__1_.coverage" NAME="models (1) Coverage Results" MODIFIED="1797324938053" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
-    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index.coverage" NAME="index Coverage Results" MODIFIED="1796367158842" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nhaKhoa" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$dao.coverage" NAME="dao Coverage Results" MODIFIED="1798300905666" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/nkapp" />
+    <SUITE FILE_PATH="coverage/PhongKhamNhaKhoa$index__1_.coverage" NAME="index (1) Coverage Results" MODIFIED="1796375126708" SOURCE_PROVIDER="com.intellij.coverage.DefaultCoverageFileProvider" RUNNER="coverage.py" COVERAGE_BY_TEST_ENABLED="false" COVERAGE_TRACING_ENABLED="false" WORKING_DIRECTORY="$PROJECT_DIR$/app" />
   </component>
 </project>

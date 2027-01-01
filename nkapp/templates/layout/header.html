@@ -16,6 +16,16 @@
                 <li class="navbar-nav me-auto">
                     <a class = "nav-link" href="/xemLichKham"> Xem Lịch Khám </a>
                 </li>
+                {% if current_user.is_authenticated %}
+                {% if current_user.vaiTro.name == 'NHASI' %}
+                  <li class="nav-item">
+                    <a class="nav-link" href="/LapPhieuDT"> Lập Phiếu Điều Trị</a>
+                </li>
+                <li class="navbar-nav me-auto">
+                    <a class = "nav-link" href="/LapPhieuT"> Lập Phiếu Thuốc </a>
+                </li>
+                {% endif %}
+                {% endif %}
             </ul>
 
             <!-- Khu vực bên phải: Thanh tìm kiếm + Avatar -->

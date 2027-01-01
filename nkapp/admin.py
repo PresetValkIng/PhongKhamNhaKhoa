@@ -7,6 +7,7 @@ from nkapp.models import (
 from nkapp import app, db
 from flask_login import logout_user, current_user
 from flask import redirect
+import hashlib
 
 class MyAdminIndexView(AdminIndexView):
     def is_accessible(self) -> bool:
@@ -40,6 +41,8 @@ class NhanVienView(AdminModelView):
 
     def get_count_query(self):
         return super().get_count_query().filter(NhanVien.vaiTro != UserRoleEnum.BENHNHAN)
+    def on_model_change(self, form, model, is_created: bool):
+        model.matKhau = hashlib.md5(model.matKhau.strip().encode('utf-8')).hexdigest()
 
 # 2. View Bệnh Nhân: hiện thông tin cá nhân rõ ràng
 class BenhNhanView(AdminModelView):

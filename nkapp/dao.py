@@ -3,7 +3,7 @@ import hashlib
 from nkapp import app, db
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
-    UserRoleEnum, PhieuDatLich
+    UserRoleEnum, PhieuDatLich, Thuoc
 )
 
 def load_dich_vu(kw=None, page=1):
@@ -12,7 +12,13 @@ def load_dich_vu(kw=None, page=1):
         query = query.filter(LoaiDichVu.tenDichVu.contains(kw))
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
-    return query.slice(start, start + page_size).all()
+    dichvus = query.slice(
+        start, start + page_size
+    ).all()
+
+    print("Dịch vụ lấy được:", len(dichvus))
+
+    return dichvus
 
 def count_dich_vu():
     return db.session.query(LoaiDichVu).count()
@@ -116,3 +122,30 @@ def tao_benh_nhan_moi(ho_ten, sdt, dia_chi=None, tao_tai_khoan=False):
         db.session.commit()
 
     return bn
+def load_thuoc(kw=None, page=1):
+    query = db.session.query(Thuoc)
+    if kw:
+        query = query.filter(Thuoc.ten.contains(kw))
+    page_size = app.config['PAGE_SIZE']
+    start = (page - 1) * page_size
+    return query.slice(start, start + page_size).all()
+def load_thong_tin(kw=None, page=1):
+    query = db.session.query(ThongTinCaNhan)
+    if kw:
+        query = query.filter(ThongTinCaNhan.hoTen.contains(kw))
+    page_size = app.config['PAGE_SIZE']
+    start = (page - 1) * page_size
+    return query.slice(start, start + page_size).all()
+def load_benh_nhan_pagi(kw=None, page=1):
+    query = db.session.query(BenhNhan).join(ThongTinCaNhan)
+    if kw:
+        query = query.filter(
+            ThongTinCaNhan.hoTen.contains(kw) | ThongTinCaNhan.sdt.contains(kw)
+        )
+    page_size = app.config['PAGE_SIZE']
+    start = (page - 1) * page_size
+    return query.slice(start, start + page_size).all()
+def count_benh_nhan():
+    return db.session.query(BenhNhan).count()
+def count_thuoc():
+    return db.session.query(Thuoc).count()

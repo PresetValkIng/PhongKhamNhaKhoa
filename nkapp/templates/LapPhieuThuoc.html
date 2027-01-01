@@ -1,10 +1,292 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
-</head>
-<body>
-$END$
-</body>
-</html>
+
+{% extends 'layout/base.html' %}
+{% block title %}Phiếu thuốc{% endblock %}
+
+{% block content %}
+<style>
+    body {
+        background-color: lightblue;
+    }
+</style>
+<div class="mb-3">
+    <div class="card-body d-flex justify-content-center align-items-center">
+        <h2 class="fw-bold mb-0">Lập Phiếu Thuốc</h2>
+    </div>
+</div>
+
+<div class="row g-3">
+
+    <!-- CỘT THUỐC -->
+    <div class="col-lg-7">
+
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <h5 class="fw-bold">Chọn thuốc</h5>
+
+                <div class="input-group my-3 justify-content-center">
+                    <form class="d-flex me-3" method="get" action="/LapPhieuT">
+
+                        <input type="text"
+                               class="form-control"
+                               name="keyThuoc"
+                               placeholder="Nhập tên thuốc...">
+
+                        <button type="submit" class="btn btn-primary">Tìm</button>
+                    </form>
+                </div>
+
+                <!-- KẾT QUẢ THUỐC -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Chọn</th>
+                                <th>Tên thuốc</th>
+                                <th>Đơn vị</th>
+                                <th>Giá</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for thuoc in thuocs %}
+                            <tr>
+                                <td>
+                                    <input type="checkbox"
+                                           name="selectedThuoc"
+                                           value="{{ thuoc.id }}"
+                                           class="form-check-input">
+                                </td>
+
+                                <td>{{ thuoc.ten }}</td>
+
+                                <td>{{ thuoc.donVi or 'Chưa cập nhật' }}</td>
+
+                                <td>
+                                    {{ "{:,.0f}".format(thuoc.gia or 0) }} đ
+                                </td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="4" class="text-center">
+                                    Không có thuốc.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <!-- PHÂN TRANG -->
+                <ul class="pagination justify-content-center">
+                    {% for i in range(1, pageT+1) %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{{ url_for('lap_phieu_thuoc_view', pageT=i) }}">
+                            {{ i }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="text-center">
+                    <button type="button" class="btn btn-primary">
+                        Thêm thuốc
+                    </button>
+                </div>
+
+                <hr>
+
+                <!-- THUỐC ĐÃ CHỌN -->
+                <h6 class="fw-bold mb-3">Thuốc đã chọn</h6>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Tên thuốc</th>
+                                <th>Đơn vị</th>
+                                <th>Giá</th>
+                                <th>Số lượng</th>
+                                <th>Cách dùng</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center text-muted">
+                                    Chưa chọn thuốc nào.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                    <div class="text-center">
+                        <button type="button" class="btn btn-primary">
+                            Xóa thuốc
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- GHI CHÚ -->
+        <div class="card mb-3">
+            <div class="card-body">
+
+                <label class="fw-bold mb-2">
+                    Ghi chú đơn thuốc
+                </label>
+
+                <textarea name="ghiChu"
+                          class="form-control"
+                          rows="4"
+                          placeholder="Nhập ghi chú đơn thuốc..."></textarea>
+
+            </div>
+        </div>
+
+        <div class="text-center">
+            <button type="submit" class="btn btn-dark px-5">
+                Lưu phiếu thuốc
+            </button>
+        </div>
+
+    </div>
+
+    <!-- CỘT BỆNH NHÂN -->
+    <div class="col-lg-5">
+
+        <div class="card">
+            <div class="card-body">
+
+                <h5 class="fw-bold">Chọn bệnh nhân</h5>
+
+                <form class="d-flex me-3" method="get" action="/LapPhieuT">
+
+                    <div class="input-group my-3 justify-content-sm-center">
+
+                        <input type="text"
+                               class="form-control"
+                               name="keyBenhNhan"
+                               placeholder="Nhập tên hoặc số điện thoại...">
+
+                        <button type="submit" class="btn btn-primary">
+                            Tìm
+                        </button>
+
+                    </div>
+                </form>
+
+                <!-- KẾT QUẢ BỆNH NHÂN -->
+                <div class="table-responsive">
+                    <table class="table table-bordered table-hover align-middle">
+
+                        <thead class="table-dark">
+                            <tr>
+                                <th>Chọn</th>
+                                <th>Họ tên</th>
+                                <th>Số điện thoại</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            {% for bn in benhnhans %}
+                            <tr>
+                                <td>
+                                    <input type="radio"
+                                           name="selectedPatient"
+                                           value="{{ bn.id }}"
+                                           class="form-check-input">
+                                </td>
+
+                                <td>
+                                    {{ bn.thongTin.hoTen }}
+                                </td>
+
+                                <td>
+                                    {{ bn.thongTin.sdt or 'Chưa cập nhật' }}
+                                </td>
+                            </tr>
+
+                            {% else %}
+                            <tr>
+                                <td colspan="3" class="text-center">
+                                    Không có bệnh nhân.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+
+                    </table>
+                </div>
+
+                <!-- PHÂN TRANG BỆNH NHÂN -->
+                <ul class="pagination justify-content-center">
+                    {% for i in range(1, pageBN+1) %}
+                    <li class="page-item">
+                        <a class="page-link"
+                           href="{{ url_for('lap_phieu_thuoc_view', pageBN=i, keyBenhNhan=request.args.get('keyBenhNhan', '')) }}">
+                            {{ i }}
+                        </a>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="text-center">
+                    <button type="button" class="btn btn-primary">
+                        Chọn bệnh nhân
+                    </button>
+                </div>
+
+                <hr>
+
+                <!-- BỆNH NHÂN ĐÃ CHỌN -->
+                <h6 class="fw-bold mb-3">
+                    Thông tin bệnh nhân đã chọn
+                </h6>
+
+                <div class="table-responsive">
+                    <table class="table table-bordered align-middle">
+
+                        <thead class="table-secondary">
+                            <tr>
+                                <th>Họ tên</th>
+                                <th>Số điện thoại</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            <tr>
+                                <td colspan="2"
+                                    class="text-center text-muted">
+                                    Chưa chọn bệnh nhân.
+                                </td>
+                            </tr>
+                        </tbody>
+
+                    </table>
+
+                    <div class="text-center">
+                        <button type="button" class="btn btn-primary">
+                            Hủy chọn bệnh nhân
+                        </button>
+                    </div>
+
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
