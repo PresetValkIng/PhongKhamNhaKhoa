@@ -1,10 +1,40 @@
 from datetime import datetime
 import hashlib
 from nkapp import app, db
+from sqlalchemy import func
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
     UserRoleEnum, PhieuDatLich
 )
+def load_bac_si():
+    return db.session.query(NhanVien).filter(
+        NhanVien.vaiTro == UserRoleEnum.NHASI
+    ).all()
+def load_dich_vu_list():
+    return db.session.query(LoaiDichVu).all()
+
+def kiem_tra_lich_hen(bac_si_id, ngay_hen):
+    """
+    ngay_hen: datetime (đã gồm ngày và giờ)
+    Trả về (True, '') nếu hợp lệ, (False, 'lý do') nếu vi phạm.
+    """
+    # 1. Kiểm tra trùng giờ của bác sĩ
+    trung = db.session.query(PhieuDatLich).filter(
+        PhieuDatLich.nhanVien_id == bac_si_id,
+        PhieuDatLich.ngayHen == ngay_hen
+    ).first()
+    if trung:
+        return False, 'Bác sĩ đã có lịch vào giờ này! Vui lòng chọn giờ khác.'
+
+    # 2. Kiểm tra tối đa 5 lịch/ngày của bác sĩ
+    so_lich_trong_ngay = db.session.query(func.count(PhieuDatLich.id)).filter(
+        PhieuDatLich.nhanVien_id == bac_si_id,
+        func.date(PhieuDatLich.ngayHen) == ngay_hen.date()
+    ).scalar()
+    if so_lich_trong_ngay >= 5:
+        return False, 'Bác sĩ đã đạt tối đa 5 lịch khám trong ngày này!'
+
+    return True, ''
 
 def load_dich_vu(kw=None, page=1):
     query = db.session.query(LoaiDichVu)
@@ -74,15 +104,24 @@ def load_lich_hen(user):
         ).order_by(PhieuDatLich.ngayHen.desc()).all()
     return []
 
-def add_lich_hen(benh_nhan_id, ngay_hen_str, ca_hen):
-    ngay_hen = datetime.strptime(ngay_hen_str, '%Y-%m-%d')
+def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham_str):
+    # Gộp ngày + giờ thành datetime
+    ngay_hen = datetime.strptime(f"{ngay_hen_str} {gio_kham_str}", "%Y-%m-%d %H:%M")
+
+    hop_le, loi = kiem_tra_lich_hen(bac_si_id, ngay_hen)
+    if not hop_le:
+        return False, loi
+
     lh = PhieuDatLich(
         benhNhan_id=benh_nhan_id,
+        nhanVien_id=bac_si_id,
+        loaiDichVu_id=dich_vu_id,
         ngayHen=ngay_hen,
-        caHenKham=ca_hen
+        caHenKham=gio_kham_str
     )
     db.session.add(lh)
     db.session.commit()
+    return True, ''
 
 def load_benh_nhan_list(kw=None):
     query = db.session.query(BenhNhan).join(ThongTinCaNhan)

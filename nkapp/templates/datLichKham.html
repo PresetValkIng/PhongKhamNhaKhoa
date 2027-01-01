@@ -3,6 +3,10 @@
 
 {% block content %}
 <div class="container mt-4">
+    {% if err_msg %}
+    <div class="alert alert-danger">{{ err_msg }}</div>
+    {% endif %}
+
     <div class="row">
         <div class="col-md-5">
             <div class="card shadow-sm">
@@ -12,37 +16,51 @@
                 <div class="card-body">
                     <form method="post" action="/datLichKham">
                         {% if la_nhan_vien %}
-                            <p class="fw-bold">Chọn bệnh nhân có sẵn:</p>
-                            <select name="benhNhanId" class="form-select mb-3">
-                                <option value="">-- Chọn bệnh nhân --</option>
-                                {% for bn in ds_benh_nhan %}
-                                <option value="{{ bn.id }}">{{ bn.thongTin.hoTen }} - {{ bn.thongTin.sdt }}</option>
-                                {% endfor %}
-                            </select>
-
-                            <hr>
-                            <p class="fw-bold">Hoặc tạo bệnh nhân mới:</p>
-                            <input type="text" name="hoTenMoi" class="form-control mb-2" placeholder="Họ tên bệnh nhân mới" />
-                            <input type="text" name="sdtMoi" class="form-control mb-2" placeholder="Số điện thoại" />
-                            <div class="form-check mb-3">
-                                <input class="form-check-input" type="checkbox" name="taoTaiKhoan" id="taoTaiKhoan" value="1">
-                                <label class="form-check-label" for="taoTaiKhoan">Tạo luôn tài khoản đăng nhập (mật khẩu mặc định: 123456)</label>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Bệnh nhân có sẵn:</label>
+                                <select name="benhNhanId" class="form-select">
+                                    <option value="">-- Chọn bệnh nhân --</option>
+                                    {% for bn in ds_benh_nhan %}
+                                    <option value="{{ bn.id }}">{{ bn.thongTin.hoTen }} - {{ bn.thongTin.sdt }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="mb-3">
+                                <label class="form-label fw-bold">Hoặc tạo mới:</label>
+                                <input type="text" name="hoTenMoi" class="form-control mb-2" placeholder="Họ tên bệnh nhân" />
+                                <input type="text" name="sdtMoi" class="form-control" placeholder="Số điện thoại" />
                             </div>
                         {% else %}
-                            <p>Xin chào <strong>{{ benh_nhan.thongTin.hoTen }}</strong>, vui lòng chọn thời gian:</p>
+                            <p>Họ tên: <strong>{{ benh_nhan.thongTin.hoTen }}</strong></p>
                         {% endif %}
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Ngày hẹn khám:</label>
+                            <label class="form-label fw-bold">Ngày khám:</label>
                             <input type="date" name="ngayHen" class="form-control" required />
                         </div>
 
                         <div class="mb-3">
-                            <label class="form-label fw-bold">Ca hẹn khám:</label>
-                            <select name="caHenKham" class="form-select" required>
-                                <option value="">-- Chọn ca --</option>
-                                <option value="Sáng">Ca Sáng (8:00 - 11:30)</option>
-                                <option value="Chiều">Ca Chiều (13:30 - 17:00)</option>
+                            <label class="form-label fw-bold">Giờ khám:</label>
+                            <input type="time" name="gioKham" class="form-control" required />
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Bác sĩ:</label>
+                            <select name="bacSiId" class="form-select" required>
+                                <option value="">-- Chọn bác sĩ --</option>
+                                {% for bs in ds_bac_si %}
+                                <option value="{{ bs.id }}">{{ bs.thongTin.hoTen if bs.thongTin else bs.taiKhoan }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Dịch vụ:</label>
+                            <select name="dichVuId" class="form-select" required>
+                                <option value="">-- Chọn dịch vụ --</option>
+                                {% for dv in ds_dich_vu %}
+                                <option value="{{ dv.id }}">{{ dv.tenDichVu }} - {{ "{:,}".format(dv.giaDichVu) }}đ</option>
+                                {% endfor %}
                             </select>
                         </div>
 
@@ -60,8 +78,9 @@
                     <tr>
                         <th>Mã</th>
                         <th>Bệnh nhân</th>
-                        <th>Ngày hẹn khám</th>
-                        <th>Ca hẹn</th>
+                        <th>Bác sĩ</th>
+                        <th>Dịch vụ</th>
+                        <th>Ngày & Giờ</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -69,8 +88,11 @@
                     <tr>
                         <td class="text-center">{{ lh.id }}</td>
                         <td>{{ lh.benh_nhan.thongTin.hoTen }}</td>
-                        <td class="text-success fw-bold">{{ lh.ngayHen.strftime('%d/%m/%Y') if lh.ngayHen else '' }}</td>
-                        <td class="text-center">{{ lh.caHenKham }}</td>
+                        <td>{{ lh.bac_si.thongTin.hoTen if lh.bac_si and lh.bac_si.thongTin else '' }}</td>
+                        <td>{{ lh.dich_vu.tenDichVu if lh.dich_vu else '' }}</td>
+                        <td class="text-success fw-bold text-center">
+                            {{ lh.ngayHen.strftime('%d/%m/%Y %H:%M') if lh.ngayHen else '' }}
+                        </td>
                     </tr>
                     {% endfor %}
                 </tbody>

@@ -64,13 +64,6 @@ class BenhNhan(BaseModel):
         return self.thongTin.hoTen if self.thongTin else "Chưa có tên"
 
 
-class PhieuDatLich(BaseModel):
-    __tablename__ = 'phieu_dat_lich'
-    benhNhan_id = Column(Integer, ForeignKey(BenhNhan.id), nullable=False)
-    ngayDat = Column(DateTime, default=datetime.now)
-    ngayHen = Column(DateTime, nullable=False)
-    caHenKham = Column(String(50))
-
 
 class CaLamViecBacSi(BaseModel):
     __tablename__ = 'ca_lam_viec_bac_si'
@@ -170,6 +163,19 @@ class ChiTietDichVu(BaseModel):
     phieuDichVu_id = Column(Integer, ForeignKey(PhieuDichVu.id), nullable=False)
     loaiDichVu_id = Column(Integer, ForeignKey(LoaiDichVu.id), nullable=False)
     ketQua = Column(Text)
+
+class PhieuDatLich(BaseModel):
+    __tablename__ = 'phieu_dat_lich'
+    benhNhan_id = Column(Integer, ForeignKey(BenhNhan.id), nullable=False)
+    nhanVien_id = Column(Integer, ForeignKey(NhanVien.id), nullable=True)     # Bác sĩ khám
+    loaiDichVu_id = Column(Integer, ForeignKey(LoaiDichVu.id), nullable=True) # Dịch vụ
+    ngayDat = Column(DateTime, default=datetime.now)
+    ngayHen = Column(DateTime, nullable=False)  # Lưu cả ngày + giờ khám
+    caHenKham = Column(String(50))              # Có thể lưu giờ dạng "09:00" hoặc ghi chú ca
+
+    # Quan hệ để template lấy tên bác sĩ / dịch vụ dễ dàng
+    bac_si = relationship('NhanVien', foreign_keys=[nhanVien_id], backref='lich_hen_bac_si', lazy=True)
+    dich_vu = relationship('LoaiDichVu', foreign_keys=[loaiDichVu_id], backref='lich_hen_dich_vu', lazy=True)
 
 
 
