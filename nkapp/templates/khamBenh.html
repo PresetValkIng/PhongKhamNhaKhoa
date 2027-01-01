@@ -1,0 +1,59 @@
+{% extends 'layout/base.html' %}
+{% block title %}Khám bệnh{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Khám bệnh</h2>
+
+    {% for phieu in phieu_khams %}
+    <div class="card mb-3">
+        <div class="card-header bg-info text-white">
+            Phiếu #{{ phieu.id }} — Bệnh nhân: {{ phieu.benh_nhan.thongTin.hoTen }}
+            (Bác sĩ: {{ phieu.nhan_vien.thongTin.hoTen if phieu.nhan_vien.thongTin else phieu.nhan_vien.taiKhoan }})
+        </div>
+        <div class="card-body">
+            <form method="post" action="/khamBenh" class="row g-2">
+                <input type="hidden" name="phieuKhamId" value="{{ phieu.id }}">
+
+                <div class="col-md-6">
+                    <label class="form-label">Triệu chứng bệnh</label>
+                    <textarea name="trieuChung" class="form-control">{{ phieu.trieuChungBenh or '' }}</textarea>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label">Dự đoán loại bệnh</label>
+                    <input type="text" name="duDoan" class="form-control" value="{{ phieu.duDoanLoaiBenh or '' }}" />
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Thêm dịch vụ</label>
+                    <select name="dichVuId" class="form-select">
+                        <option value="">-- Không chọn --</option>
+                        {% for dv in ds_dich_vu %}
+                        <option value="{{ dv.id }}">{{ dv.tenDichVu }} - {{ "{:,}".format(dv.giaDichVu) }}đ</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-4">
+                    <label class="form-label">Thêm thuốc</label>
+                    <select name="thuocId" class="form-select">
+                        <option value="">-- Không chọn --</option>
+                        {% for t in ds_thuoc %}
+                        <option value="{{ t.id }}">{{ t.ten }} - {{ "{:,}".format(t.gia) }}đ</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label">Số lượng</label>
+                    <input type="number" name="soLuong" class="form-control" value="1" min="1" />
+                </div>
+                <div class="col-md-2 d-flex align-items-end">
+                    <button type="submit" class="btn btn-success w-100">Lưu khám</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    {% else %}
+    <div class="alert alert-info">Chưa có phiếu khám nào cần khám.</div>
+    {% endfor %}
+</div>
+{% endblock %}

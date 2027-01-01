@@ -15,9 +15,7 @@
                 </div>
                 <div class="card-body">
                     <form method="post" action="/datLichKham">
-
                         {% if la_nhan_vien %}
-                            <!-- Chọn bệnh nhân có sẵn -->
                             <div class="mb-3">
                                 <label class="form-label fw-bold">Bệnh nhân có sẵn:</label>
                                 <select name="benhNhanId" class="form-select">
@@ -27,18 +25,17 @@
                                     {% endfor %}
                                 </select>
                             </div>
-
-                            <!-- Hoặc tạo bệnh nhân mới tại quầy -->
                             <div class="mb-3">
                                 <label for="ho_ten" class="form-label fw-bold">Hoặc tạo bệnh nhân mới:</label>
-                                <input type="text" class="form-control mb-2" id="ho_ten" name="hoTenMoi" placeholder="Nhập họ và tên bệnh nhân" />
-                                <input type="text" class="form-control" name="sdtMoi" placeholder="Số điện thoại" />
+                                <input type="text" class="form-control mb-2" id="ho_ten" name="hoTenMoi" placeholder="Họ và tên bệnh nhân" />
+                                <input type="text" class="form-control mb-2" name="sdtMoi" placeholder="Số điện thoại" />
+                                <input type="text" class="form-control" name="cccdMoi" placeholder="Số CCCD" />
                             </div>
-                       {% elif benh_nhan %}
+                        {% elif benh_nhan %}
                             <div class="mb-3">
                                 <label for="hoTen" class="form-label fw-bold">Họ tên:</label>
                                 <input type="text" class="form-control" id="hoTen" name="hoTen"
-                                        placeholder="Nhập họ và tên" required />
+                                       placeholder="Nhập họ và tên" required />
                             </div>
                         {% else %}
                             <div class="alert alert-warning">
@@ -84,6 +81,13 @@
 
         <div class="col-md-7">
             <h4 class="text-primary mb-3">Lịch hẹn đã đặt</h4>
+
+            <form method="get" action="/datLichKham" class="d-flex mb-3">
+                <input type="date" name="ngay" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}"
+                       class="form-control me-2" onchange="this.form.submit()">
+                <button type="submit" class="btn btn-primary">Xem</button>
+            </form>
+
             {% if lich_hens %}
             <table class="table table-bordered table-hover align-middle">
                 <thead class="table-dark text-center">
@@ -111,6 +115,16 @@
             </table>
             {% else %}
             <div class="alert alert-info">Chưa có lịch hẹn nào.</div>
+            {% endif %}
+
+            {% if pages > 1 %}
+            <ul class="pagination justify-content-center mt-3">
+                {% for i in range(1, pages + 1) %}
+                <li class="page-item {% if i == page %}active{% endif %}">
+                    <a class="page-link" href="/datLichKham?ngay={{ selected_date }}&page={{ i }}">{{ i }}</a>
+                </li>
+                {% endfor %}
+            </ul>
             {% endif %}
         </div>
     </div>

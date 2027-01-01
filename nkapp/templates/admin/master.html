@@ -1,0 +1,59 @@
+{% extends 'admin/base.html' %}
+
+{% block page_body %}
+<div class="container-fluid">
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark mb-3">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="{{ url_for('admin.index') }}">Nha Khoa Admin</a>
+            <div class="navbar-nav me-auto">
+                {% for item in admin_view.admin.menu() %}
+                    {% if item.is_accessible() and item.is_visible() %}
+                        <a class="nav-link" href="{{ item.get_url() }}">{{ item.name }}</a>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+    </nav>
+
+    {% block body %}{% endblock %}
+</div>
+{% endblock %}
+
+{% block tail %}
+{{ super() }}
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    const path = window.location.pathname;
+
+    // Xác định chữ cho nút Create tùy theo trang đang mở
+    let createText = "Tạo mới";
+    if (path.includes("nhanvien")) {
+        createText = "Tạo thông tin nhân viên";
+    } else if (path.includes("taikhoan_benhnhan")) {
+        createText = "Tạo tài khoản bệnh nhân";
+    } else if (path.includes("benhnhan")) {
+        createText = "Tạo bệnh nhân";
+    } else if (path.includes("thongtincanhan")) {
+        createText = "Tạo thông tin cá nhân";
+    } else if (path.includes("loaidichvu")) {
+        createText = "Tạo dịch vụ";
+    } else if (path.includes("phieudatlich")) {
+        createText = "Tạo lịch hẹn";
+    } else if (path.includes("phieukhambenh")) {
+        createText = "Tạo phiếu khám bệnh";
+    }
+
+    document.querySelectorAll('a, button').forEach(function (el) {
+        let text = el.textContent.trim();
+
+        if (text.startsWith('List')) {
+            el.textContent = text.replace('List', 'Danh sách');
+        } else if (text === 'Create') {
+            el.textContent = createText;
+        } else if (text.includes('With selected')) {
+            el.textContent = text.replace('With selected', 'Xóa mục đã chọn');
+        }
+    });
+});
+</script>
+{% endblock %}

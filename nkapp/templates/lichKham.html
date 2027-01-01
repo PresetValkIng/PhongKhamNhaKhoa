@@ -1,10 +1,16 @@
 {% extends 'layout/base.html' %}
-
 {% block title %}Chi Tiết Lịch Hẹn{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
     <h2 class="text-center text-primary mb-4">DANH SÁCH LỊCH HẸN KHÁM</h2>
+
+    <form method="get" action="/xemLichKham" class="d-flex justify-content-center mb-3">
+        <label class="fw-bold me-2 align-self-center">Chọn ngày xem:</label>
+        <input type="date" name="ngay" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}"
+               class="form-control me-2" style="width: 200px;" onchange="this.form.submit()">
+        <button type="submit" class="btn btn-primary">Xem</button>
+    </form>
 
     {% if lich_hens %}
     <table class="table table-bordered table-hover align-middle">
@@ -15,6 +21,7 @@
                 <th>Ngày đặt</th>
                 <th>Ngày hẹn khám</th>
                 <th>Ca hẹn</th>
+                <th>Thao tác</th>
             </tr>
         </thead>
         <tbody>
@@ -23,12 +30,24 @@
                 <td class="text-center">{{ lh.id }}</td>
                 <td>{{ lh.benh_nhan.thongTin.hoTen }}</td>
                 <td>{{ lh.ngayDat.strftime('%d/%m/%Y %H:%M') if lh.ngayDat else '' }}</td>
-                <td class="text-success fw-bold">{{ lh.ngayHen.strftime('%d/%m/%Y') if lh.ngayHen else '' }}</td>
+                <td class="text-success fw-bold text-center">{{ lh.ngayHen.strftime('%d/%m/%Y %H:%M') if lh.ngayHen else '' }}</td>
                 <td class="text-center">{{ lh.caHenKham }}</td>
+                <td class="text-center">
+                    {% if current_user.is_authenticated and current_user.vaiTro.name == 'YTA' %}
+                        {% if lh.nhanVien_id %}
+                        <form method="post" action="/tiepNhan/{{ lh.id }}">
+                            <button type="submit" class="btn btn-sm btn-success">Tiếp nhận khám</button>
+                        </form>
+                        {% else %}
+                        <span class="text-danger">Chưa chọn bác sĩ</span>
+                        {% endif %}
+                    {% endif %}
+                </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
+
     <div class="text-center">
         <a href="/datLichKham" class="btn btn-success">Đặt thêm lịch mới</a>
     </div>
@@ -37,6 +56,16 @@
         Bạn chưa có lịch đặt khám nào!
         <a href="/datLichKham" class="alert-link">Đặt lịch ngay</a>
     </div>
+    {% endif %}
+
+    {% if pages > 1 %}
+    <ul class="pagination justify-content-center mt-3">
+        {% for i in range(1, pages + 1) %}
+        <li class="page-item {% if i == page %}active{% endif %}">
+            <a class="page-link" href="/xemLichKham?ngay={{ selected_date }}&page={{ i }}">{{ i }}</a>
+        </li>
+        {% endfor %}
+    </ul>
     {% endif %}
 </div>
 {% endblock %}

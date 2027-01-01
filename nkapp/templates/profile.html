@@ -1,5 +1,53 @@
 {% extends 'layout/base.html' %}
-{% block content %}
-    TRANG NAY LA TRANG THONG TIN CA NHAN CUA NGUOI DUNG
+{% block title %}Thông tin cá nhân{% endblock %}
 
+{% block content %}
+<div class="container mt-4" style="max-width: 700px;">
+    <h2 class="text-primary mb-4">THÔNG TIN CÁ NHÂN</h2>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-body d-flex align-items-center">
+            {% if current_user.avatar %}
+                <img src="{{ current_user.avatar }}" width="80" height="80"
+                     class="rounded-circle me-3" style="object-fit: cover;" alt="Avatar">
+            {% endif %}
+            <div>
+                <h5 class="mb-1">{{ tt.hoTen }}</h5>
+                <p class="mb-0 text-muted">Tài khoản: <strong>{{ current_user.taiKhoan }}</strong></p>
+                <p class="mb-0 text-muted">Vai trò: <strong>{{ current_user.tenHienThi }}</strong></p>
+            </div>
+        </div>
+    </div>
+
+    <form method="post" action="/profile" class="card shadow-sm p-4">
+        <div class="mb-3">
+            <label class="form-label fw-bold">Họ tên:</label>
+            <input type="text" name="hoTen" class="form-control" value="{{ tt.hoTen or '' }}" required />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Số điện thoại:</label>
+            <input type="text" name="sdt" class="form-control" value="{{ tt.sdt or '' }}" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">CCCD:</label>
+            <input type="text" name="cccd" class="form-control" value="{{ tt.cccd or '' }}" />
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label fw-bold">Email:</label>
+            <input type="email" name="email" class="form-control" value="{{ tt.email or '' }}" />
+        </div>
+
+        {% if bn %}
+        <div class="mb-3">
+            <label class="form-label fw-bold">Địa chỉ:</label>
+            <input type="text" name="diaChi" class="form-control" value="{{ bn.diaChi or '' }}" />
+        </div>
+        {% endif %}
+
+        <button type="submit" class="btn btn-success">Lưu thay đổi</button>
+    </form>
+</div>
 {% endblock %}
