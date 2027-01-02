@@ -20,104 +20,104 @@
   <component name="Git.Settings">
     <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$" />
   </component>
-  <component name="GitHubPullRequestSearchHistory"><![CDATA[{
-  "lastFilter": {
-    "state": "OPEN",
-    "assignee": "PresetValkIng"
+  <component name="GitHubPullRequestSearchHistory">{
+  &quot;lastFilter&quot;: {
+    &quot;state&quot;: &quot;OPEN&quot;,
+    &quot;assignee&quot;: &quot;PresetValkIng&quot;
   }
-}]]></component>
-  <component name="GithubPullRequestsUISettings"><![CDATA[{
-  "selectedUrlAndAccountId": {
-    "url": "https://github.com/PresetValkIng/PhongKhamNhaKhoa.git",
-    "accountId": "8937cd4c-1f75-4d82-804a-7fcc0fcf488f"
+}</component>
+  <component name="GithubPullRequestsUISettings">{
+  &quot;selectedUrlAndAccountId&quot;: {
+    &quot;url&quot;: &quot;https://github.com/PresetValkIng/PhongKhamNhaKhoa.git&quot;,
+    &quot;accountId&quot;: &quot;8937cd4c-1f75-4d82-804a-7fcc0fcf488f&quot;
   }
-}]]></component>
+}</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
-      <entry key="MS100" value="1.0017681953156423" />
-      <entry key="MS500" value="1.6647342670728458" />
-      <entry key="S2" value="5.67714063194938" />
-      <entry key="S5" value="12.27473793787808" />
-      <entry key="S10" value="21.01652010270077" />
-      <entry key="S30" value="34.802541486531084" />
-      <entry key="S60" value="40.282522306758594" />
-      <entry key="M2" value="43.46870015112229" />
-      <entry key="M5" value="45.54355424861773" />
-      <entry key="M10" value="46.34556782788188" />
-      <entry key="M15" value="47.735655256143" />
-      <entry key="M30" value="66.33573403749716" />
-      <entry key="H1" value="130.74331586981125" />
-      <entry key="H2" value="229.23212052652994" />
-      <entry key="H4" value="321.26339451662153" />
-      <entry key="D1" value="437.6819626379766" />
-      <entry key="W1" value="462.66646936714096" />
+      <entry key="MS100" value="1.0019941649301745" />
+      <entry key="MS500" value="1.314307981941424" />
+      <entry key="S2" value="4.4735788878640035" />
+      <entry key="S5" value="13.443793774867773" />
+      <entry key="S10" value="26.381744048388477" />
+      <entry key="S30" value="54.99645543297731" />
+      <entry key="S60" value="70.13067165286161" />
+      <entry key="M2" value="80.03403078531979" />
+      <entry key="M5" value="86.93653616428438" />
+      <entry key="M10" value="89.49848747602633" />
+      <entry key="M15" value="91.47405447210015" />
+      <entry key="M30" value="110.53272814208167" />
+      <entry key="H1" value="175.04657960320543" />
+      <entry key="H2" value="273.6580281344389" />
+      <entry key="H4" value="365.870843353313" />
+      <entry key="D1" value="482.59428612601874" />
+      <entry key="W1" value="507.65326183222084" />
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="0.0" />
       <entry key="MS500" value="0.0" />
       <entry key="S2" value="0.0" />
       <entry key="S5" value="0.0" />
-      <entry key="S10" value="2.0778463209215344E-263" />
-      <entry key="S30" value="2.749188221405187E-88" />
-      <entry key="S60" value="1.6580676166565502E-44" />
-      <entry key="M2" value="1.287659744131784E-22" />
-      <entry key="M5" value="1.7535764008092262E-9" />
-      <entry key="M10" value="4.200643795925908E-5" />
-      <entry key="M15" value="0.0012316703896087563" />
-      <entry key="M30" value="0.03980357113468358" />
-      <entry key="H1" value="0.25760668131650494" />
-      <entry key="H2" value="0.6986230511740122" />
-      <entry key="H4" value="1.173688617379249" />
-      <entry key="D1" value="1.828168576785519" />
-      <entry key="W1" value="1.9744490793690348" />
+      <entry key="S10" value="3.993398513888694E-264" />
+      <entry key="S30" value="1.5865273039557344E-88" />
+      <entry key="S60" value="1.259574255038463E-44" />
+      <entry key="M2" value="1.122307558131552E-22" />
+      <entry key="M5" value="1.659774163007805E-9" />
+      <entry key="M10" value="4.086749421508702E-5" />
+      <entry key="M15" value="0.0012093052453233564" />
+      <entry key="M30" value="0.03944053125916967" />
+      <entry key="H1" value="0.25642920250845286" />
+      <entry key="H2" value="0.6970245755506235" />
+      <entry key="H4" value="1.1723451267625393" />
+      <entry key="D1" value="1.8278196342073938" />
+      <entry key="W1" value="1.9743952373729527" />
     </decayedSelected>
     <decayedShown>
-      <entry key="MS100" value="0.008311198411729453" />
-      <entry key="MS500" value="0.8870594765604833" />
-      <entry key="S2" value="5.29628369647383" />
-      <entry key="S5" value="12.04418824814073" />
-      <entry key="S10" value="20.862540042004838" />
-      <entry key="S30" value="34.73437980924042" />
-      <entry key="S60" value="40.245362399043835" />
-      <entry key="M2" value="43.44924638194312" />
-      <entry key="M5" value="45.53554791975151" />
-      <entry key="M10" value="46.341563366409325" />
-      <entry key="M15" value="47.73413971409268" />
-      <entry key="M30" value="66.37381190384494" />
-      <entry key="H1" value="130.9993866748181" />
-      <entry key="H2" value="229.92942229236996" />
-      <entry key="H4" value="322.4361538633591" />
-      <entry key="D1" value="439.50991841485387" />
-      <entry key="W1" value="464.6408862521218" />
+      <entry key="MS100" value="0.08556010598354163" />
+      <entry key="MS500" value="0.9129798760049589" />
+      <entry key="S2" value="4.272566402207197" />
+      <entry key="S5" value="13.294838329996024" />
+      <entry key="S10" value="26.24656230829805" />
+      <entry key="S30" value="54.904315632154876" />
+      <entry key="S60" value="70.07264949070118" />
+      <entry key="M2" value="80.0012042816672" />
+      <entry key="M5" value="86.92235766159048" />
+      <entry key="M10" value="89.49124772910011" />
+      <entry key="M15" value="91.47032738893198" />
+      <entry key="M30" value="110.56933423641588" />
+      <entry key="H1" value="175.3009164724332" />
+      <entry key="H2" value="274.353452398146" />
+      <entry key="H4" value="367.0421191704605" />
+      <entry key="D1" value="484.4218694729999" />
+      <entry key="W1" value="509.62762151468485" />
     </decayedShown>
   </component>
-  <component name="ProjectColorInfo"><![CDATA[{
-  "customColor": "",
-  "associatedIndex": 0
-}]]></component>
+  <component name="ProjectColorInfo">{
+  &quot;customColor&quot;: &quot;&quot;,
+  &quot;associatedIndex&quot;: 0
+}</component>
   <component name="ProjectId" id="3OJzAoH7wxjFQRJ8misf5NTDFzi" />
   <component name="ProjectViewState">
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
-  <component name="PropertiesComponent"><![CDATA[{
-  "keyToString": {
-    "ModuleVcsDetector.initialDetectionPerformed": "true",
-    "Python.index.executor": "Run",
-    "Python.models.executor": "Run",
-    "Python.seedPhongKham_db.executor": "Run",
-    "RunOnceActivity.ShowReadmeOnStart": "true",
-    "RunOnceActivity.git.unshallow": "true",
-    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
-    "node.js.detected.package.eslint": "true",
-    "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.eslint": "(autodetect)",
-    "node.js.selected.package.tslint": "(autodetect)",
-    "nodejs_package_manager_path": "npm",
-    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
-    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable"
+  <component name="PropertiesComponent">{
+  &quot;keyToString&quot;: {
+    &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+    &quot;Python.index.executor&quot;: &quot;Run&quot;,
+    &quot;Python.models.executor&quot;: &quot;Run&quot;,
+    &quot;Python.seedPhongKham_db.executor&quot;: &quot;Run&quot;,
+    &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
+    &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
+    &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
+    &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
+    &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
+    &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;
   }
-}]]></component>
+}</component>
   <component name="RunManager" selected="Python.index">
     <configuration name="index" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
       <module name="PhongKhamNhaKhoa" />
