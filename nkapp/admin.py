@@ -5,27 +5,31 @@ from flask_admin.contrib.sqla import ModelView
 from flask_login import current_user, logout_user
 from wtforms import StringField, DateField
 from sqlalchemy import case
-
 from nkapp import app, db
 from nkapp.models import (
     BenhNhan, LoaiDichVu, NhanVien, PhieuDatLich, PhieuKhamBenh,
     ThongTinCaNhan, UserRoleEnum
 )
 
-def la_nhan_vien_quan_ly():
-    return current_user.is_authenticated and current_user.vaiTro in (
-        UserRoleEnum.ADMIN, UserRoleEnum.NHASI, UserRoleEnum.YTA
-    )
+
 
 class MyAdminIndexView(AdminIndexView):
     def is_accessible(self) -> bool:
         return la_nhan_vien_quan_ly()
-
     @expose('/')
     def index(self):
         return self.render('admin/index.html')
 
 admin = Admin(app=app, name="Nha Khoa Admin", index_view=MyAdminIndexView())
+
+
+
+def la_nhan_vien_quan_ly():
+    return current_user.is_authenticated and current_user.vaiTro in (
+        UserRoleEnum.ADMIN, UserRoleEnum.NHASI, UserRoleEnum.YTA
+    )
+
+
 
 class AdminModelView(ModelView):
     def is_accessible(self) -> bool:
