@@ -1,4 +1,3 @@
-
 {% extends 'layout/base.html' %}
 
 {% block title %}Đăng nhập{% endblock %}
@@ -6,15 +5,35 @@
 {% block content %}
     <h1 class="text-center text-success mt-2">ĐĂNG NHẬP NGƯỜI DÙNG</h1>
 
+    {% if err_msg %}
+    <div class="alert alert-danger" role="alert">
+        {{ err_msg }}
+    </div>
+    {% endif %}
+
     <form method="post" action="/login?next=/">
         <div class="form-floating mb-3 mt-3">
-          <input type="text" class="form-control" id="username" placeholder="Tên đăng nhập" name="username" />
-          <label for="username">Tên đăng nhập</label>
+            <input
+                type="text"
+                class="form-control"
+                id="username"
+                placeholder="Tên đăng nhập"
+                name="username"
+            />
+            <label for="username">Tên đăng nhập</label>
         </div>
+
         <div class="form-floating mb-3 mt-3">
-          <input type="password" class="form-control" id="password" placeholder="Mật khẩu" name="password" />
-          <label for="password">Mật khẩu</label>
+            <input
+                type="password"
+                class="form-control"
+                id="password"
+                placeholder="Mật khẩu"
+                name="password"
+            />
+            <label for="password">Mật khẩu</label>
         </div>
+
         <div class="form-floating mb-3 mt-3">
             <button type="submit" class="btn btn-success">Đăng nhập</button>
         </div>

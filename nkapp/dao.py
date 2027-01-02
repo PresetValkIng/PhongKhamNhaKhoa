@@ -1,7 +1,11 @@
 from datetime import datetime, timedelta, date
 import hashlib
+import unicodedata
+
 from sqlalchemy import func
 from sqlalchemy.exc import IntegrityError
+from werkzeug.security import generate_password_hash, check_password_hash
+
 from nkapp import app, db
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
@@ -10,20 +14,50 @@ from nkapp.models import (
 )
 
 
+def kiem_tra_input(
+    gia_tri,
+    cho_phep_so=True,
+    cho_phep_khoang_trang=True,
+    ky_tu_them=""
+):
+    if not isinstance(gia_tri, str):
+        return False
+
+    gia_tri = unicodedata.normalize("NFC", gia_tri).strip()
+    if not gia_tri:
+        return False
+
+    return all(
+        ky_tu.isalpha()
+        or (cho_phep_so and ky_tu.isdecimal())
+        or (cho_phep_khoang_trang and ky_tu == " ")
+        or ky_tu in ky_tu_them
+        for ky_tu in gia_tri
+    )
+
 
 def load_dich_vu(kw=None, page=1):
     query = db.session.query(LoaiDichVu)
     if kw:
-        query = query.filter(LoaiDichVu.tenDichVu.contains(kw))
+        kw = kw.strip()
+        if not kiem_tra_input(kw):
+            return []
+
+        query = query.filter(
+            LoaiDichVu.tenDichVu.contains(kw, autoescape=True)
+        )
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
     return query.slice(start, start + page_size).all()
 
+
 def count_dich_vu():
     return db.session.query(LoaiDichVu).count()
 
+
 def load_dich_vu_list():
     return db.session.query(LoaiDichVu).order_by(LoaiDichVu.tenDichVu).all()
+
 
 def load_bac_si():
     return db.session.query(NhanVien).filter(
@@ -51,6 +85,7 @@ def kiem_tra_lich_hen(bac_si_id, ngay_hen_dt):
         return False, "Bác sĩ đã đủ 5 lịch hẹn trong ngày."
 
     return True, None
+
 
 def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
     try:
@@ -80,6 +115,7 @@ def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
         db.session.rollback()
         return False, "Không thể lưu lịch hẹn. Vui lòng kiểm tra lại thông tin."
 
+
 def load_lich_hen(user, ngay=None, page=1):
     query = db.session.query(PhieuDatLich)
 
@@ -93,7 +129,10 @@ def load_lich_hen(user, ngay=None, page=1):
         query = query.filter(func.date(PhieuDatLich.ngayHen) == ngay)
 
     start = (page - 1) * app.config['PAGE_SIZE']
-    return query.order_by(PhieuDatLich.ngayHen.desc()).slice(start, start + app.config['PAGE_SIZE']).all()
+    return query.order_by(PhieuDatLich.ngayHen.desc()).slice(
+        start, start + app.config['PAGE_SIZE']
+    ).all()
+
 
 def count_lich_hen(user, ngay=None):
     query = db.session.query(PhieuDatLich)
@@ -108,6 +147,7 @@ def count_lich_hen(user, ngay=None):
         query = query.filter(func.date(PhieuDatLich.ngayHen) == ngay)
 
     return query.count()
+
 
 def tiep_nhan_lich_hen(lich_hen_id):
     lh = db.session.get(PhieuDatLich, lich_hen_id)
@@ -130,31 +170,71 @@ def tiep_nhan_lich_hen(lich_hen_id):
             loaiDichVu_id=lh.loaiDichVu_id
         ))
 
-
     db.session.delete(lh)
     db.session.commit()
     return pk
 
+
 def get_user_by_id(user_id):
     return db.session.query(NhanVien).filter(NhanVien.id == user_id).first()
+
+
 def authenticate(username, password):
-    password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
-    return db.session.query(NhanVien).filter(
-        NhanVien.taiKhoan == username.strip(),
-        NhanVien.matKhau == password
+    if not username or password is None:
+        return None
+
+    user = db.session.query(NhanVien).filter(
+        NhanVien.taiKhoan == username.strip()
     ).first()
 
-def get_user_by_id(user_id):
-    return db.session.query(NhanVien).get(user_id)
+    if not user:
+        return None
+
+    # Mật khẩu mới được tạo bằng Werkzeug.
+    try:
+        if check_password_hash(user.matKhau, password):
+            return user
+    except (TypeError, ValueError):
+        pass
+
+    # Cho tài khoản cũ đang lưu MD5 đăng nhập được một lần,
+    # rồi chuyển mật khẩu của tài khoản đó sang dạng hash mới.
+    mat_khau_md5_cu = hashlib.md5(
+        password.strip().encode('utf-8')
+    ).hexdigest()
+
+    if user.matKhau == mat_khau_md5_cu:
+        user.matKhau = generate_password_hash(password.strip())
+        db.session.commit()
+        return user
+
+    return None
+
 
 def add_user(name, username, password, avatar=None, sdt=None, cccd=None):
+    if not kiem_tra_input(
+            name,
+            cho_phep_so=False,
+            ky_tu_them="'-"
+    ):
+        return False
+
+    if not kiem_tra_input(
+            username,
+            cho_phep_khoang_trang=False,
+            ky_tu_them="._-"
+    ):
+        return False
+
+    name = name.strip()
     username = username.strip()
+
     if db.session.query(NhanVien).filter_by(taiKhoan=username).first():
         return False
     if cccd and cccd.strip() and db.session.query(ThongTinCaNhan).filter_by(cccd=cccd.strip()).first():
         return False
 
-    hashed_password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
+    hashed_password = generate_password_hash(password)
 
     tt = ThongTinCaNhan(
         hoTen=name.strip()[:150],
@@ -179,6 +259,7 @@ def add_user(name, username, password, avatar=None, sdt=None, cccd=None):
     db.session.commit()
     return True
 
+
 # ==========================================
 # BỆNH NHÂN
 # ==========================================
@@ -194,15 +275,21 @@ def get_benh_nhan_by_user(user):
 
     return bn
 
+
 def load_benh_nhan_list(kw=None):
     query = db.session.query(BenhNhan).join(ThongTinCaNhan)
     if kw:
+        kw = kw.strip()
+        if not kiem_tra_input(kw):
+            return []
+
         query = query.filter(
-            ThongTinCaNhan.hoTen.contains(kw) |
-            ThongTinCaNhan.sdt.contains(kw) |
-            ThongTinCaNhan.cccd.contains(kw)
+            ThongTinCaNhan.hoTen.contains(kw, autoescape=True)
+            | ThongTinCaNhan.sdt.contains(kw, autoescape=True)
+            | ThongTinCaNhan.cccd.contains(kw, autoescape=True)
         )
     return query.all()
+
 
 def tim_benh_nhan(cccd=None, sdt=None):
     q = db.session.query(BenhNhan).join(ThongTinCaNhan)
@@ -215,6 +302,7 @@ def tim_benh_nhan(cccd=None, sdt=None):
         if bn:
             return bn
     return None
+
 
 def tao_benh_nhan_moi(ho_ten, sdt=None, cccd=None, dia_chi=None, tao_tai_khoan=False):
     bn_cu = tim_benh_nhan(cccd=cccd, sdt=sdt)
@@ -234,7 +322,7 @@ def tao_benh_nhan_moi(ho_ten, sdt=None, cccd=None, dia_chi=None, tao_tai_khoan=F
     db.session.commit()
 
     if tao_tai_khoan and sdt:
-        hashed = str(hashlib.md5('123456'.encode('utf-8')).hexdigest())
+        hashed = generate_password_hash('123456')
         tk = sdt.strip()
         if not db.session.query(NhanVien).filter_by(taiKhoan=tk).first():
             db.session.add(NhanVien(
@@ -246,6 +334,7 @@ def tao_benh_nhan_moi(ho_ten, sdt=None, cccd=None, dia_chi=None, tao_tai_khoan=F
             db.session.commit()
 
     return bn
+
 
 # ==========================================
 # KHÁM BỆNH / THANH TOÁN
@@ -259,14 +348,17 @@ def tao_phieu_kham(benh_nhan_id, nhan_vien_id):
     db.session.commit()
     return pk
 
+
 def load_phieu_kham_chua_hoa_don():
     return db.session.query(PhieuKhamBenh).outerjoin(
         HoaDonThanhToan,
         HoaDonThanhToan.phieuKhamBenh_id == PhieuKhamBenh.id
     ).filter(HoaDonThanhToan.id.is_(None)).all()
 
+
 def load_thuoc_list():
     return db.session.query(Thuoc).all()
+
 
 def cap_nhat_kham_benh(phieu_kham_id, trieu_chung, du_doan, dich_vu_id=None, thuoc_id=None, so_luong=1):
     pk = db.session.get(PhieuKhamBenh, phieu_kham_id)
@@ -296,6 +388,7 @@ def cap_nhat_kham_benh(phieu_kham_id, trieu_chung, du_doan, dich_vu_id=None, thu
     db.session.commit()
     return True
 
+
 def tinh_tien(phieu_kham):
     tien_kham = sum(
         float(ct.loai_dich_vu.giaDichVu or 0)
@@ -318,6 +411,7 @@ def tinh_tien(phieu_kham):
 
     return tien_kham, tien_thuoc, tien_vat, tong_thanh_toan
 
+
 def load_phieu_chua_lap_hoa_don(ngay=None, page=1):
     query = db.session.query(PhieuKhamBenh).outerjoin(
         HoaDonThanhToan,
@@ -328,7 +422,10 @@ def load_phieu_chua_lap_hoa_don(ngay=None, page=1):
         query = query.filter(func.date(PhieuKhamBenh.ngayKham) == ngay)
 
     start = (page - 1) * app.config['PAGE_SIZE']
-    return query.order_by(PhieuKhamBenh.ngayKham.desc()).slice(start, start + app.config['PAGE_SIZE']).all()
+    return query.order_by(PhieuKhamBenh.ngayKham.desc()).slice(
+        start, start + app.config['PAGE_SIZE']
+    ).all()
+
 
 def count_phieu_chua_lap_hoa_don(ngay=None):
     query = db.session.query(PhieuKhamBenh).outerjoin(
@@ -340,6 +437,7 @@ def count_phieu_chua_lap_hoa_don(ngay=None):
         query = query.filter(func.date(PhieuKhamBenh.ngayKham) == ngay)
 
     return query.count()
+
 
 def tao_hoa_don(phieu_kham_id):
     phieu_kham = db.session.get(PhieuKhamBenh, phieu_kham_id)
@@ -361,6 +459,7 @@ def tao_hoa_don(phieu_kham_id):
     db.session.add(hoa_don)
     db.session.commit()
     return hoa_don
+
 
 def load_hoa_don():
     return db.session.query(HoaDonThanhToan).order_by(

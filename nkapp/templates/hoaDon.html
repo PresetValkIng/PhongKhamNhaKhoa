@@ -1,12 +1,13 @@
 {% extends 'layout/base.html' %}
 {% block title %}Danh sách hóa đơn{% endblock %}
+{% block page_container_class %}container-fluid px-3 px-xl-4{% endblock %}
 
 {% block content %}
 <style>
     .invoice-table th,
     .invoice-table td {
-        padding: 16px 20px;
-        line-height: 1.5;
+        padding: 12px 10px;
+        line-height: 1.4;
         vertical-align: middle;
     }
 
@@ -23,9 +24,22 @@
     .qr-button:hover {
         box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
     }
+
+    .empty-state-mark {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        color: #198754;
+        background: #eaf7ef;
+        font-size: 26px;
+        font-weight: 600;
+    }
 </style>
 
-<div class="container py-4">
+<div class="py-4">
     <div class="mb-4">
         <h2 class="mb-1">Danh sách hóa đơn</h2>
         <p class="text-muted mb-0">
@@ -33,12 +47,28 @@
         </p>
     </div>
 
+    <div class="btn-group mb-3" role="group" aria-label="Danh sách hóa đơn">
+        <a
+            class="btn {% if not hien_lich_su %}btn-primary{% else %}btn-outline-primary{% endif %}"
+            href="{{ url_for('danh_sach_hoa_don_view', view='current') }}"
+        >
+            Chưa duyệt
+        </a>
+
+        <a
+            class="btn {% if hien_lich_su %}btn-primary{% else %}btn-outline-primary{% endif %}"
+            href="{{ url_for('danh_sach_hoa_don_view', view='history') }}"
+        >
+            Lịch sử hóa đơn
+        </a>
+    </div>
+
     {% if hoa_dons %}
     <div class="card border-0 shadow-sm">
-        <div class="card-body p-3">
+        <div class="card-body p-0">
             <div class="table-responsive">
                 <table class="table table-hover align-middle mb-0 invoice-table">
-                    <thead class="table-dark">
+                    <thead class="table-light">
                         <tr>
                             <th>Mã thanh toán</th>
                             <th>Họ tên</th>
@@ -47,12 +77,14 @@
                             <th class="text-end">VAT (10%)</th>
                             <th class="text-end">Tổng thanh toán</th>
                             <th class="text-center">Trạng thái</th>
+                            <th class="text-center">Tải hóa đơn</th>
 
                             {% if la_benh_nhan %}
                             <th class="text-center">Mã QR</th>
                             <th>Thao tác</th>
                             {% elif la_yta %}
                             <th>Thao tác</th>
+                            <th class="text-center">Hủy</th>
                             {% endif %}
                         </tr>
                     </thead>
@@ -61,7 +93,11 @@
                         {% for hd in hoa_dons %}
                         <tr>
                             <td class="text-nowrap fw-semibold">
-                                HD-{{ '%06d'|format(hd.id) }}
+                                {% if la_benh_nhan %}
+                                    {{ invoice_numbers[hd.id] }}
+                                {% else %}
+                                    HD-{{ '%06d'|format(hd.id) }}
+                                {% endif %}
                             </td>
 
                             <td>
@@ -89,14 +125,25 @@
                                 <span class="badge bg-success">Đã thanh toán</span>
                                 {% elif hd.trangThai == 'Chờ xác nhận' %}
                                 <span class="badge bg-info text-dark">Chờ xác nhận</span>
+                                {% elif hd.trangThai == 'Đã hủy' %}
+                                <span class="badge bg-danger">Đã hủy</span>
                                 {% else %}
                                 <span class="badge bg-warning text-dark">Chưa thanh toán</span>
                                 {% endif %}
                             </td>
 
+                            <td class="text-center text-nowrap">
+                                <a
+                                    class="btn btn-outline-primary btn-sm"
+                                    href="{{ url_for('xuat_hoa_don_pdf_view', hoa_don_id=hd.id) }}"
+                                >
+                                    Tải PDF
+                                </a>
+                            </td>
+
                             {% if la_benh_nhan %}
                             <td class="text-center">
-                                {% if hd.trangThai != 'Đã thanh toán' %}
+                                {% if hd.trangThai not in ('Đã thanh toán', 'Đã hủy') %}
                                     {% if payment_qr_url %}
                                     <button
                                         type="button"
@@ -171,6 +218,11 @@
                                     Bạn đã báo chuyển khoản. Đang chờ Y tá xác nhận.
                                 </span>
 
+                                {% elif hd.trangThai == 'Đã hủy' %}
+                                <span class="small text-danger">
+                                    Giao dịch đã bị hủy.
+                                </span>
+
                                 {% else %}
                                 <span class="small text-success">
                                     Hóa đơn đã được xác nhận thanh toán.
@@ -181,7 +233,11 @@
                             {% elif la_yta %}
                             <td style="min-width: 230px;">
                                 {% if hd.trangThai == 'Chờ xác nhận' %}
-                                <form method="post" action="/hoaDon">
+                                <form
+                                    id="confirmPaymentForm{{ hd.id }}"
+                                    method="post"
+                                    action="/hoaDon"
+                                >
                                     <input
                                         type="hidden"
                                         name="hoaDonId"
@@ -193,8 +249,12 @@
                                         value="xac_nhan"
                                     >
                                     <button
-                                        type="submit"
+                                        type="button"
                                         class="btn btn-success btn-sm"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmActionModal"
+                                        data-form-id="confirmPaymentForm{{ hd.id }}"
+                                        data-confirm-message="Bạn có chắc muốn duyệt thanh toán này?"
                                     >
                                         Xác nhận đã nhận tiền
                                     </button>
@@ -203,10 +263,50 @@
                                 <span class="small text-success">
                                     Đã xác nhận thanh toán.
                                 </span>
+                                {% elif hd.trangThai == 'Đã hủy' %}
+                                <span class="small text-danger">
+                                    Giao dịch đã bị hủy.
+                                </span>
                                 {% else %}
                                 <span class="small text-muted">
                                     Chưa có yêu cầu xác nhận.
                                 </span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-center">
+                                {% if hd.trangThai == 'Chưa thanh toán' %}
+                                <form
+                                    id="cancelInvoiceForm{{ hd.id }}"
+                                    method="post"
+                                    action="/hoaDon"
+                                >
+                                    <input
+                                        type="hidden"
+                                        name="hoaDonId"
+                                        value="{{ hd.id }}"
+                                    >
+                                    <input
+                                        type="hidden"
+                                        name="action"
+                                        value="huy_giao_dich"
+                                    >
+                                    <button
+                                        type="button"
+                                        class="btn btn-danger btn-sm d-inline-flex justify-content-center align-items-center p-0"
+                                        style="width: 34px; height: 34px; border-radius: 4px; font-size: 20px;"
+                                        title="Hủy giao dịch"
+                                        aria-label="Hủy giao dịch"
+                                        data-bs-toggle="modal"
+                                        data-bs-target="#confirmActionModal"
+                                        data-form-id="cancelInvoiceForm{{ hd.id }}"
+                                        data-confirm-message="Bạn có chắc muốn hủy giao dịch này?"
+                                    >
+                                        &times;
+                                    </button>
+                                </form>
+                                {% else %}
+                                <span class="text-muted">—</span>
                                 {% endif %}
                             </td>
                             {% endif %}
@@ -225,7 +325,7 @@
                 {% if page > 1 %}
                 <a
                     class="page-link"
-                    href="{{ url_for('danh_sach_hoa_don_view', page=page - 1) }}"
+                    href="{{ url_for('danh_sach_hoa_don_view', page=page - 1, view=view) }}"
                 >
                     Trang trước
                 </a>
@@ -244,7 +344,7 @@
                 {% if page < total_pages %}
                 <a
                     class="page-link"
-                    href="{{ url_for('danh_sach_hoa_don_view', page=page + 1) }}"
+                    href="{{ url_for('danh_sach_hoa_don_view', page=page + 1, view=view) }}"
                 >
                     Trang sau
                 </a>
@@ -258,7 +358,7 @@
 
     {% if la_benh_nhan and payment_qr_url %}
         {% for hd in hoa_dons %}
-            {% if hd.trangThai != 'Đã thanh toán' %}
+            {% if hd.trangThai not in ('Đã thanh toán', 'Đã hủy') %}
             <div
                 class="modal fade"
                 id="qrModal{{ hd.id }}"
@@ -311,9 +411,98 @@
     {% endif %}
 
     {% else %}
-    <div class="alert alert-info shadow-sm">
-        Chưa có hóa đơn nào.
+    <div class="card border-0 shadow-sm">
+        <div class="card-body px-4 py-5 text-center">
+            <div class="empty-state-mark" aria-hidden="true">✓</div>
+            <h5 class="mb-2">
+                {% if hien_lich_su %}
+                    Chưa có hóa đơn trong lịch sử
+                {% else %}
+                    Hiện không có hóa đơn chờ duyệt
+                {% endif %}
+            </h5>
+            <p class="text-muted mb-0">
+                {% if hien_lich_su %}
+                    Hóa đơn đã được xác nhận hoặc hủy sẽ xuất hiện tại đây.
+                {% else %}
+                    Các hóa đơn chưa được xác nhận sẽ xuất hiện tại đây.
+                {% endif %}
+            </p>
+        </div>
     </div>
     {% endif %}
 </div>
+
+<div
+    class="modal fade"
+    id="confirmActionModal"
+    tabindex="-1"
+    aria-labelledby="confirmActionModalLabel"
+    aria-hidden="true"
+>
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="confirmActionModalLabel">
+                    Xác nhận thao tác
+                </h5>
+                <button
+                    type="button"
+                    class="btn-close"
+                    data-bs-dismiss="modal"
+                    aria-label="Đóng"
+                ></button>
+            </div>
+
+            <div class="modal-body">
+                <p id="confirmActionMessage" class="mb-0"></p>
+            </div>
+
+            <div class="modal-footer">
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    data-bs-dismiss="modal"
+                >
+                    Không
+                </button>
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    id="confirmActionSubmit"
+                >
+                    Có
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const confirmActionModal = document.getElementById('confirmActionModal');
+    const confirmActionMessage = document.getElementById('confirmActionMessage');
+    const confirmActionSubmit = document.getElementById('confirmActionSubmit');
+
+    let confirmFormId = null;
+
+    confirmActionModal.addEventListener('show.bs.modal', function (event) {
+        const triggerButton = event.relatedTarget;
+
+        confirmFormId = triggerButton.getAttribute('data-form-id');
+        confirmActionMessage.textContent =
+            triggerButton.getAttribute('data-confirm-message');
+    });
+
+    confirmActionSubmit.addEventListener('click', function () {
+        if (!confirmFormId) {
+            return;
+        }
+
+        const form = document.getElementById(confirmFormId);
+
+        if (form) {
+            form.requestSubmit();
+        }
+    });
+</script>
 {% endblock %}
