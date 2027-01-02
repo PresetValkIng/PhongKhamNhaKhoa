@@ -1,10 +1,11 @@
 from datetime import date
 import hashlib
-
 from nkapp import app, db
 from nkapp.models import (
     ThongTinCaNhan, NhanVien, BenhNhan, LoaiDichVu, UserRoleEnum
 )
+
+
 
 
 def md5(s):
