@@ -1,10 +1,11 @@
-from datetime import datetime
+from datetime import datetime, date
 import hashlib
 from nkapp import app, db
 from sqlalchemy import func
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
-    UserRoleEnum, PhieuDatLich, Thuoc
+    UserRoleEnum, PhieuDatLich, Thuoc, PhieuKhamBenh, PhieuDichVu, ChiTietDichVu,
+    DonThuoc, ChiTietDonThuoc, PhieuThuoc
 )
 def load_bac_si():
     return db.session.query(NhanVien).filter(
@@ -79,13 +80,7 @@ def load_dich_vu(kw=None, page=1):
         query = query.filter(LoaiDichVu.tenDichVu.contains(kw))
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
-    dichvus = query.slice(
-        start, start + page_size
-    ).all()
-
-    print("Dịch vụ lấy được:", len(dichvus))
-
-    return dichvus
+    return query.slice(start, start + page_size).all()
 
 def count_dich_vu():
     return db.session.query(LoaiDichVu).count()
@@ -136,16 +131,20 @@ def get_benh_nhan_by_user(user):
 
     return bn
 
-def load_lich_hen(user):
-    if user.vaiTro != UserRoleEnum.BENHNHAN:
-        return db.session.query(PhieuDatLich).order_by(PhieuDatLich.ngayHen.desc()).all()
+def load_lich_hen(user, ngay=None, page=1):
+    query = db.session.query(PhieuDatLich)
 
-    benh_nhan = get_benh_nhan_by_user(user)
-    if benh_nhan:
-        return db.session.query(PhieuDatLich).filter(
-            PhieuDatLich.benhNhan_id == benh_nhan.id
-        ).order_by(PhieuDatLich.ngayHen.desc()).all()
-    return []
+    if user.vaiTro == UserRoleEnum.BENHNHAN:
+        benh_nhan = get_benh_nhan_by_user(user)
+        if not benh_nhan:
+            return []
+        query = query.filter(PhieuDatLich.benhNhan_id == benh_nhan.id)
+
+    if ngay:
+        query = query.filter(func.date(PhieuDatLich.ngayHen) == ngay)
+
+    start = (page - 1) * app.config['PAGE_SIZE']
+    return query.order_by(PhieuDatLich.ngayHen.desc()).slice(start, start + app.config['PAGE_SIZE']).all()
 
 def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham_str):
     # Gộp ngày + giờ thành datetime
@@ -198,20 +197,9 @@ def tao_benh_nhan_moi(ho_ten, sdt, dia_chi=None, tao_tai_khoan=False):
         db.session.commit()
 
     return bn
-def load_thuoc(kw=None, page=1):
-    query = db.session.query(Thuoc)
-    if kw:
-        query = query.filter(Thuoc.ten.contains(kw))
-    page_size = app.config['PAGE_SIZE']
-    start = (page - 1) * page_size
-    return query.slice(start, start + page_size).all()
-def load_thong_tin(kw=None, page=1):
-    query = db.session.query(ThongTinCaNhan)
-    if kw:
-        query = query.filter(ThongTinCaNhan.hoTen.contains(kw))
-    page_size = app.config['PAGE_SIZE']
-    start = (page - 1) * page_size
-    return query.slice(start, start + page_size).all()
+
+def count_lich_hen():
+    return db.session.query(PhieuDatLich).count()
 def load_benh_nhan_pagi(kw=None, page=1):
     query = db.session.query(BenhNhan).join(ThongTinCaNhan)
     if kw:
@@ -225,3 +213,54 @@ def count_benh_nhan():
     return db.session.query(BenhNhan).count()
 def count_thuoc():
     return db.session.query(Thuoc).count()
+def load_thuoc(kw=None, page=1):
+    query = db.session.query(Thuoc)
+    if kw:
+        query = query.filter(Thuoc.ten.contains(kw))
+    page_size = app.config['PAGE_SIZE']
+    start = (page - 1) * page_size
+    return query.slice(start, start + page_size).all()
+def count_thuoc():
+    return db.session.query(Thuoc).count()
+def load_dich_vu_by_ids(ids):
+    return db.session.query(LoaiDichVu).filter(LoaiDichVu.id.in_(ids)).all()
+def load_thuoc_by_ids(ids):
+    return db.session.query(Thuoc).filter(Thuoc.id.in_(ids)).all()
+def load_phieu_kham(benh_nhan_id, bac_si_id):
+    phieu = db.session.query(PhieuKhamBenh).filter(
+        PhieuKhamBenh.benhNhan_id == benh_nhan_id,
+        func.date(PhieuKhamBenh.ngayKham) == date.today(),
+        ~PhieuKhamBenh.hoaDon.has()
+    ).first()
+    if not phieu:
+        phieu = PhieuKhamBenh(benhNhan_id=benh_nhan_id, nhanVien_id=bac_si_id)
+        db.session.add(phieu)
+    return phieu
+
+
+def luu_phieu_dieu_tri(benh_nhan_id, bac_si_id, dich_vu_ids, ghi_chu):
+    phieu_dv = PhieuDichVu(phieu_kham_benh=load_phieu_kham(benh_nhan_id, bac_si_id),
+                           ghiChu=ghi_chu)
+    for dv in load_dich_vu_by_ids(dich_vu_ids):
+        phieu_dv.chiTiets.append(ChiTietDichVu(loaiDichVu_id=dv.id, donGia=dv.giaDichVu or 0))
+    db.session.add(phieu_dv)
+    db.session.commit()
+
+
+def luu_don_thuoc(benh_nhan_id, bac_si_id, ds):
+    phieu = load_phieu_kham(benh_nhan_id, bac_si_id)
+    don = phieu.donThuoc or DonThuoc(phieu_kham_benh=phieu)
+
+    for thuoc_id, lieu, ngay in ds:
+        so_luong = lieu * ngay
+        gia = db.session.get(Thuoc, thuoc_id).gia or 0
+
+        don.chiTiets.append(ChiTietDonThuoc(
+            thuoc_id=thuoc_id, lieuDung=lieu, soNgay=ngay, soLuong=so_luong))
+
+        db.session.add(PhieuThuoc(
+            phieu_kham_benh=phieu, thuoc_id=thuoc_id,
+            soLuong=so_luong, donGia=gia, thanhTien=so_luong * gia))
+
+    db.session.add(don)
+    db.session.commit()

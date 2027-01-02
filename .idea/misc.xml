@@ -1,4 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+<<<<<<< HEAD
   <component name="ProjectRootManager" version="2" project-jdk-name="D:\CNPM\PhongKhamNhaKhoa\.venv" project-jdk-type="Python SDK" />
+=======
+  <component name="Black">
+    <option name="sdkName" value="Python 3.13 (PhongKhamNhaKhoa) (2)" />
+  </component>
+  <component name="ProjectRootManager" version="2" project-jdk-name="D:\Coding For Open University\CongNghePhanMem\PhongKhamNhaKhoa\.venv" project-jdk-type="Python SDK" />
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
 </project>

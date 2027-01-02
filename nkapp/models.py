@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Date, Text, Enum
+from sqlalchemy import Column, Integer, String, Float, ForeignKey, DateTime, Date, Text, Enum, Boolean
 from sqlalchemy.orm import relationship
 from nkapp import db, app
 from enum import Enum as RoleEnum
@@ -25,14 +25,26 @@ class ThongTinCaNhan(BaseModel):
     hoTen = Column(String(150), nullable=False)
     ngaySinh = Column(Date)
     sdt = Column(String(15))
+    cccd = Column(String(20), unique=True, nullable=True)  # <-- THÊM DÒNG NÀY
     email = Column(String(100))
     ghiChu = Column(Text)
 
     def __str__(self):
-        # Hiển thị: Họ tên (SĐT) thay vì <ThongTinCaNhan 2>
+        if self.cccd:
+            return f"{self.hoTen} - {self.cccd}"
         if self.sdt:
             return f"{self.hoTen} - {self.sdt}"
         return self.hoTen
+
+    @property
+    def vaiTroHienThi(self):
+        if self.nhan_vien:
+            nv = self.nhan_vien[0] if isinstance(self.nhan_vien, (list, tuple)) else self.nhan_vien
+            if nv and nv.vaiTro:
+                return nv.vaiTro.name
+        if self.benh_nhan:
+            return 'BENHNHAN'
+        return 'Chưa có'
 
 
 class NhanVien(BaseModel, UserMixin):
@@ -48,6 +60,17 @@ class NhanVien(BaseModel, UserMixin):
     phieuKhams = relationship('PhieuKhamBenh', backref='nhan_vien', lazy=True)
 
     def __str__(self):
+        return self.taiKhoan
+    @property
+    def tenHienThi(self):
+        if self.vaiTro == UserRoleEnum.BENHNHAN:
+            return self.thongTin.hoTen if self.thongTin else self.taiKhoan
+        if self.vaiTro == UserRoleEnum.ADMIN:
+            return "Admin"
+        if self.vaiTro == UserRoleEnum.YTA:
+            return "Y tá"
+        if self.vaiTro == UserRoleEnum.NHASI:
+            return "Nha sĩ"
         return self.taiKhoan
 
 
@@ -91,6 +114,7 @@ class HoaDonThanhToan(BaseModel):
     tienKham = Column(Float, default=0)
     tienThuoc = Column(Float, default=0)
     tongTien = Column(Float, default=0)
+    tienVAT = Column(Float, default=0)
     ngayLapHoaDon = Column(DateTime, default=datetime.now)
     phuongThucThanhToan = Column(String(50))
     trangThai = Column(String(50))
@@ -151,6 +175,8 @@ class ChiTietDonThuoc(BaseModel):
     thuoc_id = Column(Integer, ForeignKey(Thuoc.id), nullable=False)
     soLuong = Column(Integer, default=1)
     cachDung = Column(String(200))
+    lieuDung = Column(Integer, nullable=False, default=1)
+    soNgay = Column(Integer, nullable=False, default=1)
 
 
 
@@ -160,7 +186,7 @@ class LoaiDichVu(BaseModel):
     giaDichVu = Column(Float, default=0)
     moTa = Column(Text)
     chiTietDichVus = relationship('ChiTietDichVu', backref='loai_dich_vu', lazy=True)
-
+    giaDichVu = Column(Float, default=0)
 
 class PhieuDichVu(BaseModel):
     __tablename__ = 'phieu_dich_vu'
@@ -176,6 +202,8 @@ class ChiTietDichVu(BaseModel):
     phieuDichVu_id = Column(Integer, ForeignKey(PhieuDichVu.id), nullable=False)
     loaiDichVu_id = Column(Integer, ForeignKey(LoaiDichVu.id), nullable=False)
     ketQua = Column(Text)
+    donGia = Column(Float, default=0)
+    ghiChu = Column(String(200))
 
 class PhieuDatLich(BaseModel):
     __tablename__ = 'phieu_dat_lich'
@@ -185,6 +213,7 @@ class PhieuDatLich(BaseModel):
     ngayDat = Column(DateTime, default=datetime.now)
     ngayHen = Column(DateTime, nullable=False)
     caHenKham = Column(String(50))
+    daTiepNhan = Column(Boolean, default=False)
 
     # Quan hệ để template lấy tên bác sĩ / dịch vụ dễ dàng
     bac_si = relationship('NhanVien', foreign_keys=[nhanVien_id], backref='lich_hen_bac_si', lazy=True)

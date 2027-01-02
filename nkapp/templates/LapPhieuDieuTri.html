@@ -1,42 +1,31 @@
 {% extends 'layout/base.html' %}
 {% block title %}Phiếu điều trị{% endblock %}
 {% block content %}
-
-<style>
-    body {
-        background-color: lightblue;
-    }
-</style>
-    <div class="mb-3">
+<form id="formDieuTri" method="post" action="/LapPhieuDT/luu"></form>
+{% if request.args.get('msg') %}
+<div class="alert alert-info">{{ request.args.get('msg') }}</div>
+{% endif %}
+ <div class="mb-3">
         <div class="card-body d-flex justify-content-center align-items-center">
             <h2 class="fw-bold mb-0">Lập Phiếu Điều Trị</h2>
         </div>
-    </div>
-        <div class="row g-3">
-
-            <!-- CỘT DỊCH VỤ -->
+ </div>
+ <div class="row g-3">
             <div class="col-lg-7">
-
                 <div class="card mb-3">
                     <div class="card-body">
-
                         <h5 class="fw-bold">Chọn dịch vụ khám</h5>
-
                         <div class="input-group my-3 justify-content-center">
                             <form class="d-flex me-3" method="get" action="/LapPhieuDT">
                                 <input type="text"
                                        class="form-control"
                                        name="keyDichVu"
                                        placeholder="Nhập tên dịch vụ...">
-
                                 <button type="submit" class="btn btn-primary">Tìm</button>
                             </form>
                         </div>
-
-                        <!-- KẾT QUẢ DỊCH VỤ -->
                         <div class="table-responsive">
                             <table class="table table-bordered table-hover align-middle">
-
                                 <thead class="table-dark">
                                     <tr>
                                         <th>Chọn</th>
@@ -45,7 +34,6 @@
                                         <th>Mô tả</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
                                     {% for dv in dichvus %}
                                     <tr>
@@ -55,45 +43,31 @@
                                                    value="{{ dv.id }}"
                                                    class="form-check-input">
                                         </td>
-
                                         <td>{{ dv.tenDichVu }}</td>
-
-                                        <td>
-                                            {{ "{:,.0f}".format(dv.giaDichVu or 0) }} đ
-                                        </td>
-
+                                        <td>{{ "{:,.0f}".format(dv.giaDichVu or 0) }} đ</td>
                                         <td>{{ dv.moTa or 'Chưa có mô tả' }}</td>
                                     </tr>
                                     {% else %}
                                     <tr>
-                                        <td colspan="4" class="text-center">
-                                            Không có dịch vụ.
-                                        </td>
+                                        <td colspan="4" class="text-center">Không có dịch vụ.</td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
-
                             </table>
                         </div>
                         <ul class="pagination justify-content-center" >
                             {% for i in range(1, pageDV+1) %}
-                                <li class="page-item"><a class="page-link" href="/LapPhieuDT?pageDV={{ i }}">{{i}}</a></li>
+                                <li class="page-item"><a class="page-link"
+                                                         href="/LapPhieuDT?pageDV={{ i }}">{{i}}</a></li>
                             {%endfor%}
                         </ul>
                         <div class="text-center">
-                            <button type="button" class="btn btn-primary">
-                                Thêm dịch vụ
-                            </button>
+                            <button type="button" class="btn btn-primary" onclick="themDichVu()">Thêm dịch vụ</button>
                         </div>
-
                         <hr>
-
-                        <!-- DỊCH VỤ ĐÃ CHỌN -->
                         <h6 class="fw-bold mb-3">Dịch vụ đã chọn</h6>
-
                         <div class="table-responsive">
                             <table class="table table-bordered align-middle">
-
                                 <thead class="table-secondary">
                                     <tr>
                                         <th>Tên dịch vụ</th>
@@ -101,57 +75,34 @@
                                         <th>Mô tả</th>
                                     </tr>
                                 </thead>
-
-                                <tbody>
-                                    <tr>
-                                        <td colspan="4"
-                                            class="text-center text-muted">
-                                            Chưa chọn dịch vụ nào.
-                                        </td>
-                                    </tr>
-                                </tbody>
-
+                                <tbody id="dichVuDaChon"></tbody>
                             </table>
                             <div class="text-center">
-                            <button type="button" class="btn btn-primary">
+                            <button type="button" class="btn btn-primary" onclick="xoaDichVu()">
                                 Xóa dịch vụ
                             </button>
                         </div>
                         </div>
-
                     </div>
                 </div>
-
-                <!-- GHI CHÚ -->
                 <div class="card mb-3">
                     <div class="card-body">
-
                         <label class="fw-bold mb-2">
                             Ghi chú điều trị
                         </label>
-
-                        <textarea name="ghiChu"
+                        <textarea name="ghiChu" form="formDieuTri"
                                   class="form-control"
                                   rows="4"
                                   placeholder="Nhập ghi chú điều trị..."></textarea>
-
                     </div>
                 </div>
-
                 <div class="text-center">
-                    <button type="submit" class="btn btn-dark px-5">
-                        Lưu phiếu điều trị
-                    </button>
+                      <button type="submit" form="formDieuTri" class="btn btn-dark px-5">Lưu phiếu điều trị</button>
                 </div>
-
             </div>
-
-            <!-- CỘT BỆNH NHÂN -->
             <div class="col-lg-5">
-
                 <div class="card">
                     <div class="card-body">
-
                         <h5 class="fw-bold">Chọn bệnh nhân</h5>
                         <form class="d-flex me-3" method="get" action="/LapPhieuDT">
                             <div class="input-group my-3 justify-content-sm-center" >
@@ -159,17 +110,11 @@
                                        class="form-control"
                                        name="keyBenhNhan"
                                        placeholder="Nhập tên hoặc số điện thoại...">
-
-                                <button type="submit" class="btn btn-primary">
-                                    Tìm
-                                </button>
+                                <button type="submit" class="btn btn-primary">Tìm</button>
                             </div>
                         </form>
-
-                        <!-- KẾT QUẢ BỆNH NHÂN -->
                         <div class="table-responsive">
                             <table class="table table-bordered table-hover align-middle">
-
                                 <thead class="table-dark">
                                     <tr>
                                         <th>Chọn</th>
@@ -177,7 +122,6 @@
                                         <th>Số điện thoại</th>
                                     </tr>
                                 </thead>
-
                                 <tbody>
                                     {% for bn in benhnhans %}
                                     <tr>
@@ -187,76 +131,50 @@
                                                    value="{{ bn.id }}"
                                                    class="form-check-input">
                                         </td>
-
-                                        <td>
-                                            {{ bn.thongTin.hoTen }}
-
-                                        </td>
-
-                                        <td>
-                                            {{ bn.thongTin.sdt or 'Chưa cập nhật' }}
-                                        </td>
+                                        <td>{{ bn.thongTin.hoTen }}</td>
+                                        <td>{{ bn.thongTin.sdt or 'Chưa cập nhật' }}</td>
                                     </tr>
                                     {% else %}
                                     <tr>
-                                        <td colspan="3" class="text-center">
-                                            Không có bệnh nhân.
-                                        </td>
+                                        <td colspan="3" class="text-center">Không có bệnh nhân.</td>
                                     </tr>
                                     {% endfor %}
                                 </tbody>
-
                             </table>
                         </div>
                         <ul class="pagination justify-content-center" >
                             {% for i in range(1, pageBN+1) %}
-                                <li class="page-item"><a class="page-link" href="/LapPhieuDT?pageBN={{ i }}">{{i}}</a></li>
+                                <li class="page-item"><a class="page-link"
+                                                         href="/LapPhieuDT?pageBN={{ i }}">{{i}}</a></li>
                             {%endfor%}
                         </ul>
                         <div class="text-center">
-                            <button type="button" class="btn btn-primary">
-                                Chọn bệnh nhân
-                            </button>
+                            <button type="button" class="btn btn-primary" onclick="chonBenhNhan()">Chọn bệnh nhân</button>
                         </div>
-
                         <hr>
-
-                        <!-- BỆNH NHÂN ĐÃ CHỌN -->
                         <h6 class="fw-bold mb-3">
                             Thông tin bệnh nhân đã chọn
                         </h6>
-
                         <div class="table-responsive">
                             <table class="table table-bordered align-middle">
-
                                 <thead class="table-secondary">
                                     <tr>
                                         <th>Họ tên</th>
                                         <th>Số điện thoại</th>
                                     </tr>
                                 </thead>
-
-                                <tbody>
-                                    <tr>
-                                        <td colspan="3"
-                                            class="text-center text-muted">
-                                            Chưa chọn bệnh nhân.
-                                        </td>
-                                    </tr>
-                                </tbody>
-
+                                <tbody id="benhNhanDaChon"></tbody>
                             </table>
                             <div class="text-center">
-                            <button type="button" class="btn btn-primary">
+                            <button type="button" class="btn btn-primary" onclick="huyBenhNhan()">
                                 Hủy chọn bệnh nhân
                             </button>
                         </div>
                         </div>
-
                     </div>
                 </div>
-
             </div>
-
-        </div>
+ </div>
+<script src="{{ url_for('static', filename='js/phieudieutri.js') }}"></script>
+<script src="{{ url_for('static', filename='js/khoiphuc.js') }}"></script>
 {% endblock %}

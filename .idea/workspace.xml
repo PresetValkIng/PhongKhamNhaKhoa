@@ -4,7 +4,27 @@
     <option name="autoReloadType" value="ALL" />
   </component>
   <component name="ChangeListManager">
+<<<<<<< HEAD
     <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="" />
+=======
+    <list default="true" id="96eb644d-9e0b-476f-86d8-95f0284e3ab3" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/nkapp/templates/lapPhieuThanhToan.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/PhongKhamNhaKhoa.iml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/PhongKhamNhaKhoa.iml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/misc.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/misc.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+<<<<<<< HEAD
+      <change beforePath="$PROJECT_DIR$/nkapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/index.py" afterDir="false" />
+=======
+<<<<<<< HEAD
+      <change beforePath="$PROJECT_DIR$/nkapp/dao.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/dao.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/index.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/index.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/nkapp/templates/layout/header.html" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/templates/layout/header.html" afterDir="false" />
+=======
+      <change beforePath="$PROJECT_DIR$/nkapp/models.py" beforeDir="false" afterPath="$PROJECT_DIR$/nkapp/models.py" afterDir="false" />
+>>>>>>> e1cbd3991831a0bee71c3634b5577b70ed518698
+>>>>>>> 73bd8882ded5814dfcceb472275082f09201467e
+    </list>
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
     <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
@@ -46,6 +66,7 @@
 }</component>
   <component name="NextEditCompletionFeaturesState">
     <decayedCancelled>
+<<<<<<< HEAD
       <entry key="MS100" value="5.587050639852509E-33" />
       <entry key="MS500" value="5.236469952072045E-7" />
       <entry key="S2" value="0.04470629110159786" />
@@ -63,10 +84,30 @@
       <entry key="H4" value="316.3477275760802" />
       <entry key="D1" value="983.6468086532153" />
       <entry key="W1" value="1252.8603017466096" />
+=======
+      <entry key="MS100" value="0.0" />
+      <entry key="MS500" value="0.0" />
+      <entry key="S2" value="0.0" />
+      <entry key="S5" value="1.3100943528277348E-160" />
+      <entry key="S10" value="6.703299410454495E-80" />
+      <entry key="S30" value="5.428591819076577E-26" />
+      <entry key="S60" value="2.1826290583246336E-12" />
+      <entry key="M2" value="1.543875748626464E-5" />
+      <entry key="M5" value="0.2072573181878587" />
+      <entry key="M10" value="5.196509700209438" />
+      <entry key="M15" value="16.354169370933754" />
+      <entry key="M30" value="64.94299825211337" />
+      <entry key="H1" value="170.87823128311342" />
+      <entry key="H2" value="337.3053083514498" />
+      <entry key="H4" value="583.435765648798" />
+      <entry key="D1" value="1273.6717912592248" />
+      <entry key="W1" value="1519.6177521419545" />
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
     </decayedCancelled>
     <decayedSelected>
       <entry key="MS100" value="1.0" />
       <entry key="MS500" value="1.0" />
+<<<<<<< HEAD
       <entry key="S2" value="1.0000000000214386" />
       <entry key="S5" value="1.0000540113958836" />
       <entry key="S10" value="1.0073801627317445" />
@@ -101,6 +142,42 @@
       <entry key="H4" value="351.7271765847487" />
       <entry key="D1" value="1037.9991291527451" />
       <entry key="W1" value="1312.8120280561973" />
+=======
+      <entry key="S2" value="1.0" />
+      <entry key="S5" value="1.0" />
+      <entry key="S10" value="1.0" />
+      <entry key="S30" value="1.0" />
+      <entry key="S60" value="1.0" />
+      <entry key="M2" value="1.0" />
+      <entry key="M5" value="1.0000000041803334" />
+      <entry key="M10" value="1.0000743934037888" />
+      <entry key="M15" value="1.002434202973777" />
+      <entry key="M30" value="1.1174558367024419" />
+      <entry key="H1" value="2.024814281666414" />
+      <entry key="H2" value="4.393789213052434" />
+      <entry key="H4" value="8.05884437226761" />
+      <entry key="D1" value="17.277500021548587" />
+      <entry key="W1" value="20.402755833033744" />
+    </decayedSelected>
+    <decayedShown>
+      <entry key="MS100" value="4.2886449076827555E-104" />
+      <entry key="MS500" value="2.120625687472374E-21" />
+      <entry key="S2" value="6.7860335810691624E-6" />
+      <entry key="S5" value="0.00856340337582035" />
+      <entry key="S10" value="0.09253865881792511" />
+      <entry key="S30" value="0.452315079765765" />
+      <entry key="S60" value="0.6725437381826551" />
+      <entry key="M2" value="0.8201030756249268" />
+      <entry key="M5" value="1.1309640816226583" />
+      <entry key="M10" value="6.157421132804231" />
+      <entry key="M15" value="17.32992828447104" />
+      <entry key="M30" value="66.04590870331883" />
+      <entry key="H1" value="172.8935161838142" />
+      <entry key="H2" value="341.6917503525923" />
+      <entry key="H4" value="591.4890307645787" />
+      <entry key="D1" value="1290.9476182824149" />
+      <entry key="W1" value="1540.020234477443" />
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
     </decayedShown>
   </component>
   <component name="ProblemsViewState">
@@ -118,6 +195,10 @@
     <option name="hideEmptyMiddlePackages" value="true" />
     <option name="showLibraryContents" value="true" />
   </component>
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
   <component name="PropertiesComponent">{
   &quot;keyToString&quot;: {
     &quot;ASKED_SHARE_PROJECT_CONFIGURATION_FILES&quot;: &quot;true&quot;,
@@ -126,16 +207,28 @@
     &quot;JavaScript Debug.index.html (1).executor&quot;: &quot;Run&quot;,
     &quot;JavaScript Debug.index.html.executor&quot;: &quot;Run&quot;,
     &quot;ModuleVcsDetector.initialDetectionPerformed&quot;: &quot;true&quot;,
+<<<<<<< HEAD
     &quot;Python.dao.executor&quot;: &quot;Run&quot;,
+=======
+    &quot;Python.__init__.executor&quot;: &quot;Run&quot;,
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
     &quot;Python.index (1).executor&quot;: &quot;Run&quot;,
     &quot;Python.index (2).executor&quot;: &quot;Run&quot;,
     &quot;Python.index.executor&quot;: &quot;Run&quot;,
     &quot;Python.models (1).executor&quot;: &quot;Run&quot;,
     &quot;Python.models.executor&quot;: &quot;Run&quot;,
     &quot;RunOnceActivity.ShowReadmeOnStart&quot;: &quot;true&quot;,
+<<<<<<< HEAD
     &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;git-widget-placeholder&quot;: &quot;th&quot;,
+=======
+    &quot;RunOnceActivity.TerminalTabsStorage.copyFrom.TerminalArrangementManager.252&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.git.unshallow&quot;: &quot;true&quot;,
+    &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
+    &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;qb&quot;,
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;last_opened_file_path&quot;: &quot;D:/Coding For Open University/CongNghePhanMem/PhongKhamNhaKhoa&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
@@ -147,6 +240,39 @@
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
     &quot;python.packages.toolwindow.project.migrated.to.right.top.v2&quot;: &quot;true&quot;,
     &quot;settings.editor.selected.configurable&quot;: &quot;com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable&quot;
+<<<<<<< HEAD
+=======
+=======
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "ASKED_SHARE_PROJECT_CONFIGURATION_FILES": "true",
+    "DefaultHtmlFileTemplate": "HTML File",
+    "JavaScript Debug.TieuDe.html.executor": "Run",
+    "JavaScript Debug.index.html (1).executor": "Run",
+    "JavaScript Debug.index.html.executor": "Run",
+    "ModuleVcsDetector.initialDetectionPerformed": "true",
+    "Python.admin.executor": "Run",
+    "Python.index (1).executor": "Run",
+    "Python.index (2).executor": "Run",
+    "Python.index.executor": "Run",
+    "Python.models (1).executor": "Run",
+    "Python.models.executor": "Run",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "RunOnceActivity.git.unshallow": "true",
+    "RunOnceActivity.typescript.service.memoryLimit.init": "true",
+    "ignore.virus.scanning.warn.message": "true",
+    "last_opened_file_path": "D:/Coding For Open University/CongNghePhanMem/PhongKhamNhaKhoa",
+    "node.js.detected.package.eslint": "true",
+    "node.js.detected.package.jshint": "true",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.eslint": "(autodetect)",
+    "node.js.selected.package.jshint": "",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "python.packages.toolwindow.project.migrated.to.right.top.v2": "true",
+    "settings.editor.selected.configurable": "com.intellij.pycharm.community.ide.impl.configuration.interpreter.PyAllInterpretersConfigurable"
+>>>>>>> e1cbd3991831a0bee71c3634b5577b70ed518698
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
   }
 }</component>
   <component name="PyConsoleOptionsProvider">
@@ -164,7 +290,15 @@
       <recent name="D:\Coding For Open University\PhongKhamNhaKhoa\static\css" />
     </key>
   </component>
+<<<<<<< HEAD
   <component name="RunManager" selected="Python.index (2)">
+=======
+<<<<<<< HEAD
+  <component name="RunManager" selected="Python.index (2)">
+=======
+  <component name="RunManager" selected="Python.models (1)">
+>>>>>>> e1cbd3991831a0bee71c3634b5577b70ed518698
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
     <configuration name="PhongKhamNhaKhoa" type="PythonConfigurationType" factoryName="Python">
       <module name="PhongKhamNhaKhoa" />
       <option name="ENV_FILES" value="" />
@@ -178,9 +312,9 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/app/index.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -190,7 +324,15 @@
       <option name="INPUT_FILE" value="" />
       <method v="2" />
     </configuration>
+<<<<<<< HEAD
     <configuration name="dao" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+=======
+<<<<<<< HEAD
+    <configuration name="__init__" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+=======
+    <configuration name="admin" type="PythonConfigurationType" factoryName="Python" temporary="true" nameIsGenerated="true">
+>>>>>>> e1cbd3991831a0bee71c3634b5577b70ed518698
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
       <module name="PhongKhamNhaKhoa" />
       <option name="ENV_FILES" value="" />
       <option name="INTERPRETER_OPTIONS" value="" />
@@ -203,10 +345,22 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+<<<<<<< HEAD
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
       <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/nkapp/dao.py" />
+=======
+<<<<<<< HEAD
+      <option name="DEBUG_JUST_MY_CODE" value="false" />
+      <option name="RUN_TOOL" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/nkapp/__init__.py" />
+=======
+      <option name="RUN_TOOL" value="" />
+      <option name="RUN_AS_SCRIPT" value="" />
+      <option name="SCRIPT_NAME" value="$PROJECT_DIR$/nkapp/admin.py" />
+>>>>>>> e1cbd3991831a0bee71c3634b5577b70ed518698
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
       <option name="EMULATE_TERMINAL" value="false" />
@@ -228,9 +382,9 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="RUN_AS_SCRIPT" value="false" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/app/index.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -253,9 +407,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/nkapp/index.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -278,9 +432,9 @@
       <option name="IS_MODULE_SDK" value="true" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="RUN_AS_SCRIPT" value="" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/nkapp/models.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -302,10 +456,10 @@
       <option name="IS_MODULE_SDK" value="false" />
       <option name="ADD_CONTENT_ROOTS" value="true" />
       <option name="ADD_SOURCE_ROOTS" value="true" />
+      <option name="DEBUG_JUST_MY_CODE" value="true" />
       <module name="" />
       <EXTENSION ID="PythonCoverageRunConfigurationExtension" runner="coverage.py" />
       <option name="RUN_TOOL" value="" />
-      <option name="RUN_AS_SCRIPT" value="false" />
       <option name="SCRIPT_NAME" value="$PROJECT_DIR$/app/models.py" />
       <option name="PARAMETERS" value="" />
       <option name="SHOW_COMMAND_LINE" value="false" />
@@ -317,6 +471,15 @@
     </configuration>
     <recent_temporary>
       <list>
+<<<<<<< HEAD
+=======
+<<<<<<< HEAD
+        <item itemvalue="Python.index (2)" />
+        <item itemvalue="Python.__init__" />
+=======
+>>>>>>> e1cbd3991831a0bee71c3634b5577b70ed518698
+        <item itemvalue="Python.models (1)" />
+>>>>>>> 3f516d27501b596ce13a7bfc033d2964feceac81
         <item itemvalue="Python.index (2)" />
         <item itemvalue="Python.models (1)" />
         <item itemvalue="Python.dao" />
@@ -328,7 +491,7 @@
   <component name="SharedIndexes">
     <attachedChunks>
       <set>
-        <option value="bundled-python-sdk-342d7f33e45b-e0583fc556d1-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-263.7307.351" />
+        <option value="bundled-python-sdk-50341a9f1f9c-c2ffad84badb-com.jetbrains.pycharm.pro.sharedIndexes.bundled-PY-261.26222.68" />
       </set>
     </attachedChunks>
   </component>
