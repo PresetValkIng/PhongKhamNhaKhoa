@@ -1,16 +1,45 @@
 from datetime import datetime, timedelta
 import hashlib
+import unicodedata
 from nkapp import app, db
 from sqlalchemy.exc import IntegrityError
+from werkzeug.security import generate_password_hash, check_password_hash
 from nkapp.models import (
     LoaiDichVu, NhanVien, BenhNhan, ThongTinCaNhan,
     UserRoleEnum, PhieuDatLich, HoaDonThanhToan, PhieuKhamBenh
 )
 
+def kiem_tra_input(
+    gia_tri,
+    cho_phep_so=True,
+    cho_phep_khoang_trang=True,
+    ky_tu_them=""
+):
+    if not isinstance(gia_tri, str):
+        return False
+
+    gia_tri = unicodedata.normalize("NFC", gia_tri).strip()
+    if not gia_tri:
+        return False
+
+    return all(
+        ky_tu.isalpha()
+        or (cho_phep_so and ky_tu.isdecimal())
+        or (cho_phep_khoang_trang and ky_tu == " ")
+        or ky_tu in ky_tu_them
+        for ky_tu in gia_tri
+    )
+
 def load_dich_vu(kw=None, page=1):
     query = db.session.query(LoaiDichVu)
     if kw:
-        query = query.filter(LoaiDichVu.tenDichVu.contains(kw))
+        kw = kw.strip()
+        if not kiem_tra_input(kw):
+            return []
+
+        query = query.filter(
+            LoaiDichVu.tenDichVu.contains(kw, autoescape=True)
+        )
     page_size = app.config['PAGE_SIZE']
     start = (page - 1) * page_size
     return query.slice(start, start + page_size).all()
@@ -80,16 +109,55 @@ def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
         return False, "Không thể lưu lịch hẹn. Vui lòng kiểm tra lại thông tin."
 
 def authenticate(username, password):
-    password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
-    return db.session.query(NhanVien).filter(
-        NhanVien.taiKhoan == username.strip(),
-        NhanVien.matKhau == password
+    if not username or password is None:
+        return None
+
+    user = db.session.query(NhanVien).filter(
+        NhanVien.taiKhoan == username.strip()
     ).first()
+
+    if not user:
+        return None
+
+    # Mật khẩu mới được tạo bằng Werkzeug.
+    try:
+        if check_password_hash(user.matKhau, password):
+            return user
+    except (TypeError, ValueError):
+        pass
+
+    # Cho tài khoản cũ đang lưu MD5 đăng nhập được một lần,
+    # rồi chuyển mật khẩu của tài khoản đó sang dạng hash mới.
+    mat_khau_md5_cu = hashlib.md5(
+        password.strip().encode('utf-8')
+    ).hexdigest()
+
+    if user.matKhau == mat_khau_md5_cu:
+        user.matKhau = generate_password_hash(password.strip())
+        db.session.commit()
+        return user
+
+    return None
 
 def get_user_by_id(user_id):
     return db.session.query(NhanVien).get(user_id)
 
 def add_user(name, username, password, avatar=None):
+    if not kiem_tra_input(
+            name,
+            cho_phep_so=False,
+            ky_tu_them="'-"
+    ):
+        return False
+
+    if not kiem_tra_input(
+            username,
+            cho_phep_khoang_trang=False,
+            ky_tu_them="._-"
+    ):
+        return False
+
+    name = name.strip()
     username = username.strip()
 
     # Chặn tài khoản đã tồn tại trước khi tạo thông tin cá nhân
@@ -97,9 +165,7 @@ def add_user(name, username, password, avatar=None):
         return False
 
     try:
-        hashed_password = str(
-            hashlib.md5(password.strip().encode("utf-8")).hexdigest()
-        )
+        hashed_password = generate_password_hash(password)
 
         # Tạo thông tin cá nhân
         tt = ThongTinCaNhan(hoTen=name.strip()[:150])
@@ -186,8 +252,13 @@ def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
 def load_benh_nhan_list(kw=None):
     query = db.session.query(BenhNhan).join(ThongTinCaNhan)
     if kw:
+        kw = kw.strip()
+        if not kiem_tra_input(kw):
+            return []
+
         query = query.filter(
-            ThongTinCaNhan.hoTen.contains(kw) | ThongTinCaNhan.sdt.contains(kw)
+            ThongTinCaNhan.hoTen.contains(kw, autoescape=True)
+            | ThongTinCaNhan.sdt.contains(kw, autoescape=True)
         )
     return query.all()
 

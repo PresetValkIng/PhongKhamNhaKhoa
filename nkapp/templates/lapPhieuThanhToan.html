@@ -2,51 +2,148 @@
 {% block title %}Lập phiếu thanh toán{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Lập phiếu thanh toán</h2>
+<style>
+    .unbilled-table th,
+    .unbilled-table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+    }
 
-    <h4 class="mt-4">Phiếu khám chưa lập hóa đơn</h4>
+    .unbilled-table th {
+        white-space: nowrap;
+    }
 
-    {% if phieu_chua_lap %}
-    <table class="table table-bordered">
-        <thead>
-            <tr>
-                <th>Mã phiếu khám</th>
-                <th>Bệnh nhân</th>
-                <th>Ngày khám</th>
-                <th>Tiền điều trị</th>
-                <th>Tiền thuốc</th>
-                <th>Tổng tiền</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in phieu_chua_lap %}
-            <tr>
-                <td>{{ item.phieu.id }}</td>
-                <td>{{ item.phieu.benh_nhan.thongTin.hoTen }}</td>
-                <td>
-                    {{ item.phieu.ngayKham.strftime('%d/%m/%Y')
-                       if item.phieu.ngayKham else '' }}
-                </td>
-                <td>{{ '{:,.0f}'.format(item.tien_kham) }} VNĐ</td>
-                <td>{{ '{:,.0f}'.format(item.tien_thuoc) }} VNĐ</td>
-                <td>{{ '{:,.0f}'.format(item.tong_tien) }} VNĐ</td>
-                <td>
-                    <form method="post" action="/lapPhieuThanhToan">
-                        <input type="hidden" name="phieuKhamId"
-                               value="{{ item.phieu.id }}">
-                        <button type="submit" class="btn btn-success">
-                            Lập hóa đơn
-                        </button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p>Không có phiếu khám nào cần lập hóa đơn.</p>
-    {% endif %}
+    .empty-state-mark {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        color: #198754;
+        background: #eaf7ef;
+        font-size: 26px;
+        font-weight: 600;
+    }
+</style>
+
+<div class="py-4">
+    <div class="mb-4">
+        <h2 class="mb-1">Lập phiếu thanh toán</h2>
+        <p class="text-muted mb-0">
+            Các phiếu khám đang chờ lập hóa đơn.
+        </p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 px-4 pt-4 pb-3">
+            <h4 class="mb-0">Phiếu khám chưa lập hóa đơn</h4>
+        </div>
+
+        {% if phieu_chua_lap %}
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 unbilled-table">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Mã phiếu khám</th>
+                            <th>Bệnh nhân</th>
+                            <th>Ngày khám</th>
+                            <th class="text-end">Tiền điều trị</th>
+                            <th class="text-end">Tiền thuốc</th>
+                            <th class="text-end">Tổng tiền</th>
+                            <th class="text-center">Thao tác</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in phieu_chua_lap %}
+                        <tr>
+                            <td class="fw-semibold">
+                                {{ item.phieu.id }}
+                            </td>
+                            <td>
+                                {{ item.phieu.benh_nhan.thongTin.hoTen }}
+                            </td>
+                            <td class="text-nowrap">
+                                {{ item.phieu.ngayKham.strftime('%d/%m/%Y')
+                                   if item.phieu.ngayKham else '' }}
+                            </td>
+                            <td class="text-end text-nowrap">
+                                {{ '{:,.0f}'.format(item.tien_kham) }} VNĐ
+                            </td>
+                            <td class="text-end text-nowrap">
+                                {{ '{:,.0f}'.format(item.tien_thuoc) }} VNĐ
+                            </td>
+                            <td class="text-end text-nowrap fw-semibold">
+                                {{ '{:,.0f}'.format(item.tong_tien) }} VNĐ
+                            </td>
+                            <td class="text-center">
+                                <form method="post"
+                                      action="{{ url_for('lap_phieu_thanh_toan_view') }}">
+                                    <input type="hidden"
+                                           name="phieuKhamId"
+                                           value="{{ item.phieu.id }}">
+                                    <button type="submit"
+                                            class="btn btn-success text-nowrap">
+                                        Lập hóa đơn
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="card-footer bg-white border-0 px-4 py-3">
+            <div class="d-flex flex-column flex-md-row justify-content-between align-items-center gap-3">
+
+                {% if total_pages > 1 %}
+                <nav aria-label="Phân trang phiếu khám">
+                    <ul class="pagination pagination-sm mb-0">
+                        <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                            {% if page > 1 %}
+                            <a class="page-link"
+                               href="{{ url_for('lap_phieu_thanh_toan_view', page=page - 1) }}">
+                                Trang trước
+                            </a>
+                            {% else %}
+                            <span class="page-link">Trang trước</span>
+                            {% endif %}
+                        </li>
+
+                        <li class="page-item disabled">
+                            <span class="page-link">
+                                Trang {{ page }} / {{ total_pages }}
+                            </span>
+                        </li>
+
+                        <li class="page-item {% if page >= total_pages %}disabled{% endif %}">
+                            {% if page < total_pages %}
+                            <a class="page-link"
+                               href="{{ url_for('lap_phieu_thanh_toan_view', page=page + 1) }}">
+                                Trang sau
+                            </a>
+                            {% else %}
+                            <span class="page-link">Trang sau</span>
+                            {% endif %}
+                        </li>
+                    </ul>
+                </nav>
+                {% endif %}
+            </div>
+        </div>
+
+        {% else %}
+        <div class="card-body px-4 py-5 text-center">
+            <div class="empty-state-mark" aria-hidden="true">✓</div>
+            <h5 class="mb-2">Hiện chưa có phiếu cần lập hóa đơn</h5>
+            <p class="text-muted mb-0">
+                Khi có phiếu khám mới, thông tin sẽ xuất hiện tại đây.
+            </p>
+        </div>
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

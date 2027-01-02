@@ -1,11 +1,15 @@
 import math
 import os
-from flask import render_template, request, redirect, abort
+from flask import render_template, request, redirect, abort, send_file
+from io import BytesIO
+from pathlib import Path
+from fpdf import FPDF
 from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
 from nkapp.models import ( UserRoleEnum , BenhNhan, HoaDonThanhToan, PhieuKhamBenh )
 from datetime import datetime
+
 
 @app.route('/')
 def index():
@@ -19,14 +23,22 @@ def login_view():
         username = request.form.get('username')
         password = request.form.get('password')
         user = dao.authenticate(username=username, password=password)
+
         if user:
             login_user(user=user)
-            # Phân luồng theo vai trò
+
             if user.vaiTro == UserRoleEnum.ADMIN:
                 return redirect('/admin')
             else:
                 return redirect('/')
+
+        return render_template(
+            'login.html',
+            err_msg='Tên đăng nhập hoặc mật khẩu không chính xác.'
+        )
+
     return render_template('login.html')
+
 @app.route('/logout')
 def logout_view():
     logout_user()
@@ -147,36 +159,63 @@ def profile_view():
     if not current_user.is_authenticated:
         return redirect('/login')
     return render_template('profile.html')
+
 @app.route('/register', methods=['GET', 'POST'])
 def register_view():
     if request.method == 'POST':
-        name = request.form.get('name')
-        username = request.form.get('username')
-        password = request.form.get('password')
-        confirm = request.form.get('confirm')
+        name = request.form.get('name', '').strip()
+        username = request.form.get('username', '').strip()
+        password = request.form.get('password', '')
+        confirm = request.form.get('confirm', '')
 
-        # LẤY FILE ẢNH TỪ FORM
-        avatar_file = request.files.get('avatar')
+        if not name or not username or not password or not confirm:
+            return render_template(
+                'register.html',
+                err_msg='Vui lòng nhập đầy đủ thông tin.'
+            )
 
         if password != confirm:
-            return render_template('register.html', err_msg='Mật khẩu KHÔNG khớp!')
+            return render_template(
+                'register.html',
+                err_msg='Mật khẩu xác nhận không khớp.'
+            )
 
+        if (
+            len(password) < 8
+            or not any(char.isupper() for char in password)
+            or not any(char.islower() for char in password)
+            or not any(char.isdigit() for char in password)
+        ):
+            return render_template(
+                'register.html',
+                err_msg='Mật khẩu cần có ít nhất 8 ký tự, gồm chữ hoa, chữ thường và số.'
+            )
+
+        avatar_file = request.files.get('avatar')
         avatar_path = None
+
         if avatar_file and avatar_file.filename != '':
             filename = secure_filename(avatar_file.filename)
-
-            # Lấy đường dẫn tuyệt đối tới thư mục nkapp/static/uploads
             upload_dir = os.path.join(app.static_folder, 'uploads')
-            os.makedirs(upload_dir, exist_ok=True)  # Đảm bảo thư mục uploads luôn tồn tại
+            os.makedirs(upload_dir, exist_ok=True)
 
-            # Lưu file vào đúng thư mục static/uploads
             save_path = os.path.join(upload_dir, filename)
             avatar_file.save(save_path)
-
-            # Đường dẫn để hiển thị trên web
             avatar_path = f'/static/uploads/{filename}'
 
-        dao.add_user(name=name, username=username, password=password, avatar=avatar_path)
+        tao_thanh_cong = dao.add_user(
+            name=name,
+            username=username,
+            password=password,
+            avatar=avatar_path
+        )
+
+        if not tao_thanh_cong:
+            return render_template(
+                'register.html',
+                err_msg='Tên đăng nhập không hợp lệ hoặc đã được sử dụng.'
+            )
+
         return redirect('/login')
 
     return render_template('register.html')
@@ -208,9 +247,29 @@ def lap_phieu_thanh_toan_view():
         # Không tạo được thì quay lại trang lập hóa đơn
         return redirect('/lapPhieuThanhToan')
 
+    per_page = 4
+    page = request.args.get('page', 1, type=int) or 1
+    page = max(page, 1)
+
+    query = db.session.query(PhieuKhamBenh).outerjoin(
+        HoaDonThanhToan,
+        HoaDonThanhToan.phieuKhamBenh_id == PhieuKhamBenh.id
+    ).filter(
+        HoaDonThanhToan.id.is_(None)
+    )
+
+    total = query.count()
+    total_pages = max(1, math.ceil(total / per_page))
+    page = min(page, total_pages)
+
+    phieu_khams = query.order_by(
+        PhieuKhamBenh.ngayKham.desc(),
+        PhieuKhamBenh.id.desc()
+    ).offset((page - 1) * per_page).limit(per_page).all()
+
     phieu_chua_lap = []
 
-    for phieu in dao.load_phieu_chua_lap_hoa_don():
+    for phieu in phieu_khams:
         tien_kham, tien_thuoc, tien_vat, tong = dao.tinh_tien(phieu)
 
         phieu_chua_lap.append({
@@ -221,12 +280,14 @@ def lap_phieu_thanh_toan_view():
             'tong_tien': tong
         })
 
-    hoa_dons = dao.load_hoa_don()
-
     return render_template(
         'lapPhieuThanhToan.html',
         phieu_chua_lap=phieu_chua_lap,
-        hoa_dons=hoa_dons
+        page=page,
+        total_pages=total_pages,
+        total=total,
+        start_item=(page - 1) * per_page + 1 if total else 0,
+        end_item=min(page * per_page, total)
     )
 
 @app.route('/hoaDon', methods=['GET', 'POST'])
@@ -275,6 +336,17 @@ def danh_sach_hoa_don_view():
                 hoa_don.trangThai = 'Đã thanh toán'
                 db.session.commit()
 
+        elif hanh_dong == 'huy_giao_dich':
+            if vai_tro != UserRoleEnum.YTA:
+                abort(403)
+
+            # Chỉ hủy hóa đơn chưa được thanh toán
+            if hoa_don.trangThai != 'Chưa thanh toán':
+                abort(400)
+
+            hoa_don.trangThai = 'Đã hủy'
+            db.session.commit()
+
         else:
             abort(400)
 
@@ -295,6 +367,34 @@ def danh_sach_hoa_don_view():
             )
         else:
             query = query.filter(HoaDonThanhToan.id == -1)
+
+    invoice_numbers = {}
+
+    if vai_tro == UserRoleEnum.BENHNHAN:
+        invoices_oldest_first = query.order_by(
+            HoaDonThanhToan.ngayLapHoaDon.asc(),
+            HoaDonThanhToan.id.asc()
+        ).all()
+
+        invoice_numbers = {
+            hd.id: number
+            for number, hd in enumerate(invoices_oldest_first, start=1)
+        }
+
+    view = request.args.get('view', 'current')
+    if view not in ('current', 'history'):
+        view = 'current'
+
+    hien_lich_su = view == 'history'
+
+    if hien_lich_su:
+        query = query.filter(
+            HoaDonThanhToan.trangThai.in_(['Đã thanh toán', 'Đã hủy'])
+        )
+    else:
+        query = query.filter(
+            HoaDonThanhToan.trangThai.notin_(['Đã thanh toán', 'Đã hủy'])
+        )
 
     # Y tá xem hóa đơn của tất cả bệnh nhân
     # Phân trang, tối đa 4 hóa đơn mỗi trang
@@ -320,7 +420,165 @@ def danh_sach_hoa_don_view():
         payment_qr_url=app.config.get('PAYMENT_QR_URL'),
         page=page,
         total_pages=total_pages,
-        pages=total_pages
+        pages=total_pages,
+        invoice_numbers=invoice_numbers,
+        view=view,
+        hien_lich_su=hien_lich_su
+    )
+
+def dinh_dang_tien_vnd(value):
+    return f"{int(round(value or 0)):,}".replace(",", ".") + " VNĐ"
+
+
+def tao_pdf_hoa_don(hoa_don, ma_hoa_don):
+    pdf = FPDF(format="A5", unit="mm")
+    pdf.set_margins(12, 12, 12)
+    pdf.set_auto_page_break(auto=True, margin=12)
+
+    # Font Arial trên Windows để hiển thị tiếng Việt có dấu.
+    font_dir = Path(r"C:\Windows\Fonts")
+    pdf.add_font("Arial", style="", fname=str(font_dir / "arial.ttf"))
+    pdf.add_font("Arial", style="B", fname=str(font_dir / "arialbd.ttf"))
+
+    pdf.add_page()
+    pdf.set_text_color(25, 55, 95)
+
+    pdf.set_font("Arial", "B", 15)
+    pdf.cell(
+        0, 9, text="PHÒNG KHÁM NHA KHOA",
+        align="C", new_x="LMARGIN", new_y="NEXT"
+    )
+
+    pdf.set_font("Arial", "B", 18)
+    pdf.cell(
+        0, 10, text="HÓA ĐƠN THANH TOÁN",
+        align="C", new_x="LMARGIN", new_y="NEXT"
+    )
+
+    pdf.set_text_color(90, 100, 115)
+    pdf.set_font("Arial", size=9)
+    pdf.cell(
+        0, 7, text="Phiếu thu dịch vụ khám và điều trị",
+        align="C", new_x="LMARGIN", new_y="NEXT"
+    )
+    pdf.ln(4)
+
+    ngay_lap = (
+        hoa_don.ngayLapHoaDon.strftime("%d/%m/%Y %H:%M")
+        if hoa_don.ngayLapHoaDon else "—"
+    )
+
+    pdf.set_text_color(35, 45, 60)
+    pdf.cell(
+        0, 7, text=f"Mã hóa đơn: {ma_hoa_don}",
+        new_x="LMARGIN", new_y="NEXT"
+    )
+    pdf.cell(
+        0, 7, text=f"Ngày lập: {ngay_lap}",
+        new_x="LMARGIN", new_y="NEXT"
+    )
+
+    ho_ten = hoa_don.phieu_kham_benh.benh_nhan.thongTin.hoTen
+    pdf.multi_cell(0, 7, text=f"Bệnh nhân: {ho_ten}")
+    pdf.cell(
+        0, 7, text=f"Trạng thái: {hoa_don.trangThai or 'Chưa rõ'}",
+        new_x="LMARGIN", new_y="NEXT"
+    )
+
+    pdf.ln(3)
+    pdf.set_draw_color(220, 226, 235)
+    pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
+    pdf.ln(3)
+
+    pdf.set_font("Arial", size=10)
+    cac_khoan = [
+        ("Dịch vụ", hoa_don.tienKham),
+        ("Thuốc", hoa_don.tienThuoc),
+        ("VAT (10%)", hoa_don.tienVAT),
+    ]
+
+    for ten_khoan, so_tien in cac_khoan:
+        pdf.cell(82, 8, text=ten_khoan, new_x="RIGHT")
+        pdf.cell(
+            0, 8, text=dinh_dang_tien_vnd(so_tien),
+            align="R", new_x="LMARGIN", new_y="NEXT"
+        )
+
+    pdf.ln(2)
+    pdf.set_draw_color(220, 226, 235)
+    pdf.line(pdf.l_margin, pdf.get_y(), pdf.w - pdf.r_margin, pdf.get_y())
+    pdf.ln(3)
+
+    pdf.set_font("Arial", "B", 12)
+    pdf.cell(82, 9, text="TỔNG CỘNG", new_x="RIGHT")
+    pdf.cell(
+        0, 9, text=dinh_dang_tien_vnd(hoa_don.tongTien),
+        align="R", new_x="LMARGIN", new_y="NEXT"
+    )
+
+    pdf.ln(5)
+    pdf.set_font("Arial", size=9)
+    pdf.multi_cell(
+        0, 6,
+        text=f"Phương thức thanh toán: {hoa_don.phuongThucThanhToan or 'Chưa chọn'}"
+    )
+    pdf.ln(3)
+    pdf.cell(
+        0, 6, text="Cảm ơn quý khách đã sử dụng dịch vụ.",
+        align="C", new_x="LMARGIN", new_y="NEXT"
+    )
+
+    return bytes(pdf.output())
+
+
+@app.route("/hoaDon/<int:hoa_don_id>/pdf")
+def xuat_hoa_don_pdf_view(hoa_don_id):
+    if not current_user.is_authenticated:
+        return redirect("/login")
+
+    vai_tro = current_user.vaiTro
+    if vai_tro not in (UserRoleEnum.YTA, UserRoleEnum.BENHNHAN):
+        abort(403)
+
+    hoa_don = db.session.get(HoaDonThanhToan, hoa_don_id)
+    if not hoa_don:
+        abort(404)
+
+    if vai_tro == UserRoleEnum.BENHNHAN:
+        benh_nhan = dao.get_benh_nhan_by_user(current_user)
+
+        # Bệnh nhân chỉ được tải hóa đơn của chính mình.
+        if (
+            not benh_nhan
+            or hoa_don.phieu_kham_benh.benhNhan_id != benh_nhan.id
+        ):
+            abort(404)
+
+        danh_sach_cua_benh_nhan = db.session.query(HoaDonThanhToan).join(
+            PhieuKhamBenh,
+            HoaDonThanhToan.phieuKhamBenh_id == PhieuKhamBenh.id
+        ).filter(
+            PhieuKhamBenh.benhNhan_id == benh_nhan.id
+        ).order_by(
+            HoaDonThanhToan.ngayLapHoaDon.asc(),
+            HoaDonThanhToan.id.asc()
+        ).all()
+
+        ma_hoa_don = str(next(
+            so_thu_tu
+            for so_thu_tu, item in enumerate(danh_sach_cua_benh_nhan, start=1)
+            if item.id == hoa_don.id
+        ))
+    else:
+        ma_hoa_don = f"HD-{hoa_don.id:06d}"
+
+    noi_dung_pdf = tao_pdf_hoa_don(hoa_don, ma_hoa_don)
+
+    return send_file(
+        BytesIO(noi_dung_pdf),
+        mimetype="application/pdf",
+        as_attachment=True,
+        download_name=f"hoa-don-{ma_hoa_don}.pdf"
     )
 
 if __name__ == '__main__':

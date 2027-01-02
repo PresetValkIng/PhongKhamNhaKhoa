@@ -39,7 +39,7 @@ class NhanVien(BaseModel, UserMixin):
     __tablename__ = 'nhan_vien'
     taiKhoan = Column(String(50), unique=True, nullable=False)
     thongTinCaNhan_id = Column(Integer, ForeignKey(ThongTinCaNhan.id), nullable=False)
-    matKhau = Column(String(100), nullable=False)
+    matKhau = Column(String(255), nullable=False)
     vaiTro = Column(Enum(UserRoleEnum), default=UserRoleEnum.BENHNHAN)
     avatar = Column(String(255))
 
