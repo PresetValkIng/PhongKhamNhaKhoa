@@ -5,49 +5,98 @@
 <div class="container mt-4" style="max-width: 700px;">
     <h2 class="text-primary mb-4">THÔNG TIN CÁ NHÂN</h2>
 
+    {% if err_msg %}
+    <div class="alert alert-danger">{{ err_msg }}</div>
+    {% endif %}
+
     <div class="card shadow-sm mb-4">
         <div class="card-body d-flex align-items-center">
-            {% if current_user.avatar %}
-                <img src="{{ current_user.avatar }}" width="80" height="80"
-                     class="rounded-circle me-3" style="object-fit: cover;" alt="Avatar">
-            {% endif %}
+            <div class="me-3">
+                <img
+                    id="avatarPreview"
+                    src="{{ current_user.avatar or '' }}"
+                    width="100"
+                    height="100"
+                    class="rounded-circle"
+                    style="object-fit: cover; {% if not current_user.avatar %}display: none;{% endif %}"
+                    alt="Ảnh đại diện">
+            </div>
+
             <div>
                 <h5 class="mb-1">{{ tt.hoTen }}</h5>
-                <p class="mb-0 text-muted">Tài khoản: <strong>{{ current_user.taiKhoan }}</strong></p>
-                <p class="mb-0 text-muted">Vai trò: <strong>{{ current_user.tenHienThi }}</strong></p>
+                <p class="mb-0 text-muted">
+                    Tài khoản: <strong>{{ current_user.taiKhoan }}</strong>
+                </p>
+                <p class="mb-0 text-muted">
+                    Vai trò: <strong>{{ current_user.tenHienThi }}</strong>
+                </p>
             </div>
         </div>
     </div>
 
-    <form method="post" action="/profile" class="card shadow-sm p-4">
+    <form method="post" action="/profile"
+          enctype="multipart/form-data"
+          class="card shadow-sm p-4">
+
         <div class="mb-3">
             <label class="form-label fw-bold">Họ tên:</label>
-            <input type="text" name="hoTen" class="form-control" value="{{ tt.hoTen or '' }}" required />
+            <input type="text" name="hoTen" class="form-control"
+                   value="{{ tt.hoTen or '' }}" required>
         </div>
 
         <div class="mb-3">
             <label class="form-label fw-bold">Số điện thoại:</label>
-            <input type="text" name="sdt" class="form-control" value="{{ tt.sdt or '' }}" />
+            <input type="text" name="sdt" class="form-control"
+                   value="{{ tt.sdt or '' }}">
         </div>
 
         <div class="mb-3">
             <label class="form-label fw-bold">CCCD:</label>
-            <input type="text" name="cccd" class="form-control" value="{{ tt.cccd or '' }}" />
+            <input type="text" name="cccd" class="form-control"
+                   value="{{ tt.cccd or '' }}">
         </div>
 
         <div class="mb-3">
             <label class="form-label fw-bold">Email:</label>
-            <input type="email" name="email" class="form-control" value="{{ tt.email or '' }}" />
+            <input type="email" name="email" class="form-control"
+                   value="{{ tt.email or '' }}">
+        </div>
+
+        <div class="mb-3">
+            <label for="avatarInput" class="form-label fw-bold">Ảnh đại diện:</label>
+            <input
+                type="file"
+                id="avatarInput"
+                name="avatar"
+                class="form-control"
+                accept="image/png,image/jpeg,image/gif,image/webp">
+            <div class="form-text">Chọn ảnh PNG, JPG, GIF hoặc WEBP.</div>
         </div>
 
         {% if bn %}
         <div class="mb-3">
             <label class="form-label fw-bold">Địa chỉ:</label>
-            <input type="text" name="diaChi" class="form-control" value="{{ bn.diaChi or '' }}" />
+            <input type="text" name="diaChi" class="form-control"
+                   value="{{ bn.diaChi or '' }}">
         </div>
         {% endif %}
 
         <button type="submit" class="btn btn-success">Lưu thay đổi</button>
     </form>
 </div>
+
+<script>
+    const avatarInput = document.getElementById('avatarInput');
+    const avatarPreview = document.getElementById('avatarPreview');
+    const avatarPlaceholder = document.getElementById('avatarPlaceholder');
+
+    avatarInput.addEventListener('change', function () {
+        const file = this.files && this.files[0];
+        if (!file) return;
+
+        avatarPreview.src = URL.createObjectURL(file);
+        avatarPreview.style.display = 'block';
+        avatarPlaceholder.style.display = 'none';
+    });
+</script>
 {% endblock %}

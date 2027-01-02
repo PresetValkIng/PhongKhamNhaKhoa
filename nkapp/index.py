@@ -1,5 +1,6 @@
 import math
 import os
+from uuid import uuid4
 from datetime import datetime, date, timedelta
 from io import BytesIO
 from pathlib import Path
@@ -233,12 +234,38 @@ def profile_view():
     bn = dao.get_benh_nhan_by_user(current_user)
 
     if request.method == 'POST':
+        avatar_file = request.files.get('avatar')
+
+        if avatar_file and avatar_file.filename:
+            safe_name = secure_filename(avatar_file.filename)
+            extension = os.path.splitext(safe_name)[1].lower()
+            allowed_extensions = {'.png', '.jpg', '.jpeg', '.gif', '.webp'}
+
+            if not safe_name or extension not in allowed_extensions:
+                return render_template(
+                    'profile.html',
+                    tt=tt,
+                    bn=bn,
+                    err_msg='Vui lòng chọn ảnh PNG, JPG, JPEG, GIF hoặc WEBP.'
+                )
+
+            upload_dir = os.path.join(app.static_folder, 'uploads')
+            os.makedirs(upload_dir, exist_ok=True)
+
+            filename = f'{uuid4().hex}{extension}'
+            save_path = os.path.join(upload_dir, filename)
+            avatar_file.save(save_path)
+
+            current_user.avatar = f'/static/uploads/{filename}'
+
         tt.hoTen = (request.form.get('hoTen') or tt.hoTen).strip()[:150]
         tt.sdt = (request.form.get('sdt') or '').strip() or None
         tt.cccd = (request.form.get('cccd') or '').strip() or None
         tt.email = (request.form.get('email') or '').strip() or None
+
         if bn:
             bn.diaChi = (request.form.get('diaChi') or '').strip() or None
+
         db.session.commit()
         return redirect('/profile')
 

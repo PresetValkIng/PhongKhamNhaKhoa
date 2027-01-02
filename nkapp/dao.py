@@ -96,6 +96,10 @@ def add_lich_hen(benh_nhan_id, bac_si_id, dich_vu_id, ngay_hen_str, gio_kham):
     except (TypeError, ValueError):
         return False, "Ngày hoặc giờ khám không hợp lệ."
 
+    # Chặn đặt lịch ở thời điểm đã qua
+    if ngay_hen < datetime.now():
+        return False, "Không thể đặt lịch"
+
     ok, loi = kiem_tra_lich_hen(bac_si_id, ngay_hen)
     if not ok:
         return False, loi
