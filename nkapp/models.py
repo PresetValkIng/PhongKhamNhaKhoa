@@ -4,7 +4,7 @@ from nkapp import db, app
 from enum import Enum as RoleEnum
 from flask_login import UserMixin
 import hashlib
-from datetime import datetime
+from datetime import datetime,date
 
 
 
@@ -51,7 +51,7 @@ class NhanVien(BaseModel, UserMixin):
     __tablename__ = 'nhan_vien'
     taiKhoan = Column(String(50), unique=True, nullable=False)
     thongTinCaNhan_id = Column(Integer, ForeignKey(ThongTinCaNhan.id), nullable=False)
-    matKhau = Column(String(100), nullable=False)
+    matKhau = Column(String(255), nullable=False)
     vaiTro = Column(Enum(UserRoleEnum), default=UserRoleEnum.BENHNHAN)
     avatar = Column(String(255))
 
@@ -86,7 +86,21 @@ class BenhNhan(BaseModel):
     def __str__(self):
         return self.thongTin.hoTen if self.thongTin else "Chưa có tên"
 
+    @property
+    def tuoi(self):
+        if not self.thongTin or not self.thongTin.ngaySinh:
+            return None
+        hom_nay = date.today()
+        ns = self.thongTin.ngaySinh
+        tuoi = hom_nay.year - ns.year
+        if (hom_nay.month, hom_nay.day) < (ns.month, ns.day):
+            tuoi -= 1
+        return tuoi
 
+    @property
+    def ngayKhamCuoi(self):
+        ds = [pk.ngayKham for pk in self.phieuKhams if pk.ngayKham]
+        return max(ds) if ds else None
 
 class CaLamViecBacSi(BaseModel):
     __tablename__ = 'ca_lam_viec_bac_si'
@@ -110,17 +124,22 @@ class PhieuKhamBenh(BaseModel):
 
 class HoaDonThanhToan(BaseModel):
     __tablename__ = 'hoa_don_thanh_toan'
-    phieuKhamBenh_id = Column(Integer, ForeignKey(PhieuKhamBenh.id), unique=True, nullable=False)
+
+    phieuKhamBenh_id = Column(
+        Integer,
+        ForeignKey(PhieuKhamBenh.id),
+        unique=True,
+        nullable=False
+    )
     tienKham = Column(Float, default=0)
     tienThuoc = Column(Float, default=0)
+    tienVAT = Column(Float, default=0)
     tongTien = Column(Float, default=0)
     tienVAT = Column(Float, default=0)
     ngayLapHoaDon = Column(DateTime, default=datetime.now)
     phuongThucThanhToan = Column(String(50))
     trangThai = Column(String(50))
     payUrl = Column(String(255))
-
-
 
 class DanhMucThuoc(BaseModel):
     __tablename__ = 'danh_muc_thuoc'

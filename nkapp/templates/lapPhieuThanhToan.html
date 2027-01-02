@@ -2,132 +2,166 @@
 {% block title %}Lập phiếu thanh toán{% endblock %}
 
 {% block content %}
-<div class="container mt-4">
-    <h2>Lập phiếu thanh toán</h2>
+<style>
+    .unbilled-table th,
+    .unbilled-table td {
+        padding: 16px 20px;
+        vertical-align: middle;
+    }
+    .unbilled-table th {
+        white-space: nowrap;
+    }
+    .empty-state-mark {
+        width: 56px;
+        height: 56px;
+        display: grid;
+        place-items: center;
+        margin: 0 auto 16px;
+        border-radius: 50%;
+        color: #198754;
+        background: #eaf7ef;
+        font-size: 26px;
+        font-weight: 600;
+    }
+</style>
 
-    <div class="card mb-4">
-        <div class="card-header bg-secondary text-white">Y tá tiếp nhận — Tạo phiếu khám</div>
-        <div class="card-body">
-            <form method="post" action="/lapPhieuThanhToan" class="row g-2">
-                <input type="hidden" name="action" value="tao_phieu_kham">
-                <input type="hidden" name="ngay" value="{{ selected_date }}">
-                <div class="col-md-5">
-                    <select name="benhNhanId" class="form-select" required>
-                        <option value="">-- Chọn bệnh nhân --</option>
-                        {% for bn in ds_benh_nhan %}
-                        <option value="{{ bn.id }}">{{ bn.thongTin.hoTen }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-5">
-                    <select name="nhanVienId" class="form-select" required>
-                        <option value="">-- Chọn bác sĩ khám --</option>
-                        {% for bs in ds_bac_si %}
-                        <option value="{{ bs.id }}">{{ bs.thongTin.hoTen if bs.thongTin else bs.taiKhoan }}</option>
-                        {% endfor %}
-                    </select>
-                </div>
-                <div class="col-md-2">
-                    <button type="submit" class="btn btn-primary w-100">Tạo phiếu khám</button>
-                </div>
-            </form>
-        </div>
+<div class="py-4">
+    <div class="mb-4">
+        <h2 class="mb-1">Lập phiếu thanh toán</h2>
+        <p class="text-muted mb-0">Các phiếu khám đang chờ lập hóa đơn.</p>
     </div>
 
-    <h4 class="mt-4">Phiếu khám chưa lập hóa đơn</h4>
+    <div class="card border-0 shadow-sm mb-4">
+        <div class="card-header bg-white border-0 px-4 pt-4 pb-3 d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <h4 class="mb-0">Phiếu khám chưa lập hóa đơn</h4>
+            <form method="get" action="/lapPhieuThanhToan" class="d-flex">
+                <input type="date" name="ngay" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}"
+                       class="form-control me-2" style="width: 200px;" onchange="this.form.submit()">
+                <button type="submit" class="btn btn-primary">Xem</button>
+            </form>
+        </div>
 
-    <form method="get" action="/lapPhieuThanhToan" class="d-flex mb-3">
-        <input type="date" name="ngay" value="{{ selected_date }}" min="{{ min_date }}" max="{{ max_date }}"
-               class="form-control me-2" style="width: 200px;" onchange="this.form.submit()">
-        <button type="submit" class="btn btn-primary">Xem</button>
-    </form>
+        {% if phieu_chua_lap %}
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 unbilled-table">
+                    <thead class="table-dark text-center">
+                        <tr>
+                            <th>Mã phiếu khám</th>
+                            <th>Họ tên</th>
+                            <th>Ngày khám</th>
+                            <th>Tổng dịch vụ</th>
+                            <th>Thuốc</th>
+                            <th>VAT (10%)</th>
+                            <th>Tổng thanh toán</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for item in phieu_chua_lap %}
+                        <tr>
+                            <td class="text-center">{{ item.phieu.id }}</td>
+                            <td>{{ item.phieu.benh_nhan.thongTin.hoTen }}</td>
+                            <td class="text-center text-nowrap">
+                                {{ item.phieu.ngayKham.strftime('%d/%m/%Y') if item.phieu.ngayKham else '' }}
+                            </td>
+                            <td class="text-end text-nowrap">{{ '{:,.0f}'.format(item.tien_kham) }} VNĐ</td>
+                            <td class="text-end text-nowrap">{{ '{:,.0f}'.format(item.tien_thuoc) }} VNĐ</td>
+                            <td class="text-end text-nowrap">{{ '{:,.0f}'.format(item.tien_vat) }} VNĐ</td>
+                            <td class="text-end text-nowrap fw-bold text-success">{{ '{:,.0f}'.format(item.tong_tien) }} VNĐ</td>
+                            <td class="text-center">
+                                <form method="post" action="/lapPhieuThanhToan">
+                                    <input type="hidden" name="ngay" value="{{ selected_date }}">
+                                    <input type="hidden" name="phieuKhamId" value="{{ item.phieu.id }}">
+                                    <button type="submit" class="btn btn-success text-nowrap">Lập hóa đơn</button>
+                                </form>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
 
-    {% if phieu_chua_lap %}
-    <table class="table table-bordered align-middle">
-        <thead class="table-dark text-center">
-            <tr>
-                <th>Mã phiếu khám</th>
-                <th>Họ tên</th>
-                <th>Ngày khám</th>
-                <th>Tổng dịch vụ</th>
-                <th>Thuốc</th>
-                <th>VAT (10%)</th>
-                <th>Tổng thanh toán</th>
-                <th></th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for item in phieu_chua_lap %}
-            <tr>
-                <td class="text-center">{{ item.phieu.id }}</td>
-                <td>{{ item.phieu.benh_nhan.thongTin.hoTen }}</td>
-                <td class="text-center">
-                    {{ item.phieu.ngayKham.strftime('%d/%m/%Y') if item.phieu.ngayKham else '' }}
-                </td>
-                <td>{{ '{:,.0f}'.format(item.tien_kham) }} VNĐ</td>
-                <td>{{ '{:,.0f}'.format(item.tien_thuoc) }} VNĐ</td>
-                <td>{{ '{:,.0f}'.format(item.tien_vat) }} VNĐ</td>
-                <td class="fw-bold text-success">{{ '{:,.0f}'.format(item.tong_tien) }} VNĐ</td>
-                <td class="text-center">
-                    <form method="post" action="/lapPhieuThanhToan">
-                        <input type="hidden" name="ngay" value="{{ selected_date }}">
-                        <input type="hidden" name="phieuKhamId" value="{{ item.phieu.id }}">
-                        <button type="submit" class="btn btn-success">Lập hóa đơn</button>
-                    </form>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+        {% if pages > 1 %}
+        <div class="card-footer bg-white border-0 px-4 py-3">
+            <ul class="pagination justify-content-center mb-0">
+                <li class="page-item {% if page <= 1 %}disabled{% endif %}">
+                    {% if page > 1 %}
+                    <a class="page-link" href="/lapPhieuThanhToan?ngay={{ selected_date }}&page={{ page - 1 }}">Trang trước</a>
+                    {% else %}
+                    <span class="page-link">Trang trước</span>
+                    {% endif %}
+                </li>
+                {% for i in range(1, pages + 1) %}
+                <li class="page-item {% if i == page %}active{% endif %}">
+                    <a class="page-link" href="/lapPhieuThanhToan?ngay={{ selected_date }}&page={{ i }}">{{ i }}</a>
+                </li>
+                {% endfor %}
+                <li class="page-item {% if page >= pages %}disabled{% endif %}">
+                    {% if page < pages %}
+                    <a class="page-link" href="/lapPhieuThanhToan?ngay={{ selected_date }}&page={{ page + 1 }}">Trang sau</a>
+                    {% else %}
+                    <span class="page-link">Trang sau</span>
+                    {% endif %}
+                </li>
+            </ul>
+        </div>
+        {% endif %}
 
-    {% if pages > 1 %}
-    <ul class="pagination justify-content-center mt-3">
-        {% for i in range(1, pages + 1) %}
-        <li class="page-item {% if i == page %}active{% endif %}">
-            <a class="page-link" href="/lapPhieuThanhToan?ngay={{ selected_date }}&page={{ i }}">{{ i }}</a>
-        </li>
-        {% endfor %}
-    </ul>
-    {% endif %}
+        {% else %}
+        <div class="card-body px-4 py-5 text-center">
+            <div class="empty-state-mark" aria-hidden="true">✓</div>
+            <h5 class="mb-2">Hiện chưa có phiếu cần lập hóa đơn</h5>
+            <p class="text-muted mb-0">Khi có phiếu khám mới, thông tin sẽ xuất hiện tại đây.</p>
+        </div>
+        {% endif %}
+    </div>
 
-    {% else %}
-    <div class="alert alert-info">Không có phiếu khám nào cần lập hóa đơn trong ngày này.</div>
-    {% endif %}
-
-    <h4 class="mt-5">Danh sách hóa đơn đã lập</h4>
-    {% if hoa_dons %}
-    <table class="table table-bordered align-middle">
-        <thead class="table-secondary text-center">
-            <tr>
-                <th>Mã HĐ</th>
-                <th>Phiếu khám</th>
-                <th>Tổng dịch vụ</th>
-                <th>Thuốc</th>
-                <th>VAT (10%)</th>
-                <th>Tổng thanh toán</th>
-                <th>Ngày lập</th>
-                <th>Trạng thái</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for hd in hoa_dons %}
-            <tr>
-                <td class="text-center">{{ hd.id }}</td>
-                <td class="text-center">{{ hd.phieuKhamBenh_id }}</td>
-                <td>{{ '{:,.0f}'.format(hd.tienKham or 0) }} VNĐ</td>
-                <td>{{ '{:,.0f}'.format(hd.tienThuoc or 0) }} VNĐ</td>
-                <td>{{ '{:,.0f}'.format(hd.tienVAT or 0) }} VNĐ</td>
-                <td class="fw-bold text-success">{{ '{:,.0f}'.format(hd.tongTien or 0) }} VNĐ</td>
-                <td class="text-center">
-                    {{ hd.ngayLapHoaDon.strftime('%d/%m/%Y %H:%M') if hd.ngayLapHoaDon else '' }}
-                </td>
-                <td class="text-center">{{ hd.trangThai }}</td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
-    {% else %}
-    <p class="text-muted">Chưa có hóa đơn nào được lập.</p>
-    {% endif %}
+    <div class="card border-0 shadow-sm">
+        <div class="card-header bg-white border-0 px-4 pt-4 pb-3">
+            <h4 class="mb-0">Danh sách hóa đơn đã lập</h4>
+        </div>
+        <div class="card-body p-0">
+            {% if hoa_dons %}
+            <div class="table-responsive">
+                <table class="table table-hover mb-0 unbilled-table">
+                    <thead class="table-secondary text-center">
+                        <tr>
+                            <th>Mã HĐ</th>
+                            <th>Phiếu khám</th>
+                            <th>Tổng dịch vụ</th>
+                            <th>Thuốc</th>
+                            <th>VAT (10%)</th>
+                            <th>Tổng thanh toán</th>
+                            <th>Ngày lập</th>
+                            <th>Trạng thái</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for hd in hoa_dons %}
+                        <tr>
+                            <td class="text-center">{{ hd.id }}</td>
+                            <td class="text-center">{{ hd.phieuKhamBenh_id }}</td>
+                            <td class="text-end text-nowrap">{{ '{:,.0f}'.format(hd.tienKham or 0) }} VNĐ</td>
+                            <td class="text-end text-nowrap">{{ '{:,.0f}'.format(hd.tienThuoc or 0) }} VNĐ</td>
+                            <td class="text-end text-nowrap">{{ '{:,.0f}'.format(hd.tienVAT or 0) }} VNĐ</td>
+                            <td class="text-end text-nowrap fw-bold text-success">{{ '{:,.0f}'.format(hd.tongTien or 0) }} VNĐ</td>
+                            <td class="text-center text-nowrap">
+                                {{ hd.ngayLapHoaDon.strftime('%d/%m/%Y %H:%M') if hd.ngayLapHoaDon else '' }}
+                            </td>
+                            <td class="text-center">{{ hd.trangThai }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="card-body px-4 py-4 text-center">
+                <p class="text-muted mb-0">Chưa có hóa đơn nào được lập.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
 </div>
 {% endblock %}

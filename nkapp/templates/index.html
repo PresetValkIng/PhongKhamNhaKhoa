@@ -9,7 +9,7 @@
         {% for dv in dich_vus %}
         <div class="col-md-3 col-6 p-2">
             <div class="card">
-                <div class="card-body">
+                <div class="card-body"> X
                     <h4 class="card-title">{{ dv.tenDichVu }}</h4>
                     <p class="card-text">{{ "{:,}".format(dv.giaDichVu) }} VNĐ</p>
                     <button class="btn btn-primary"> Xem Chi Tiết </button>
@@ -19,9 +19,14 @@
         {% endfor %}
     </div>
     {% endif %}
-    <ul class="pagination justify-content-center" >
-    {% for i in range(1, pages +1) %}
-    <li class="page-item"><a class="page-link" href="/?page={{i}}">{{i}}</a></li>
-    {%endfor%}
+
+    {% if pages > 1 %}
+    <ul class="pagination justify-content-center mt-3">
+        {% for i in range(1, pages + 1) %}
+        <li class="page-item {% if i == page %}active{% endif %}">
+            <a class="page-link" href="/?page={{ i }}{% if kw %}&kw={{ kw }}{% endif %}">{{ i }}</a>
+        </li>
+        {% endfor %}
     </ul>
+    {% endif %}
 {% endblock %}

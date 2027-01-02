@@ -50,7 +50,7 @@
     {% include 'layout/header.html' %}
 {% endblock %}
 
-<section class="container">
+<section class="{% block page_container_class %}container{% endblock %}">
 {% block content %}{% endblock %}
 </section>
 
