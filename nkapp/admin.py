@@ -3,7 +3,7 @@ from flask import redirect
 from flask_admin import Admin, AdminIndexView, BaseView, expose
 from flask_admin.contrib.sqla import ModelView
 from flask_login import current_user, logout_user
-from wtforms import StringField
+from wtforms import StringField, DateField
 from sqlalchemy import case
 
 from nkapp import app, db
@@ -205,18 +205,21 @@ class TaiKhoanBenhNhanView(NhanVienAccountView):
 
 class BenhNhanView(AdminModelView):
     can_create = True
-    column_list = ['id', 'thongTin', 'diaChi']
+    column_list = ['id', 'thongTin', 'diaChi', 'tuoi', 'ngayKhamCuoi']
     column_labels = {
         'thongTin': 'Thông tin cá nhân',
-        'diaChi': 'Địa chỉ'
+        'diaChi': 'Địa chỉ',
+        'tuoi': 'Tuổi',
+        'ngayKhamCuoi': 'Ngày khám cuối'
     }
     form_excluded_columns = [
-        'thongTinCaNhan_id', 'thongTin', 'phieuDatLiches', 'phieuKhams', 'vaiTro'
+        'thongTinCaNhan_id', 'thongTin', 'phieuDatLiches', 'phieuKhams'
     ]
     form_extra_fields = {
         'hoTen': StringField('Họ tên', render_kw={'required': True}),
         'sdt': StringField('Số điện thoại'),
         'cccd': StringField('CCCD'),
+        'ngaySinh': DateField('Ngày sinh'),
         'taiKhoan': StringField('Tài khoản (nếu muốn cấp tài khoản)'),
         'matKhau': StringField('Mật khẩu')
     }
@@ -227,6 +230,7 @@ class BenhNhanView(AdminModelView):
             form.hoTen.data = obj.thongTin.hoTen
             form.sdt.data = obj.thongTin.sdt
             form.cccd.data = obj.thongTin.cccd
+            form.ngaySinh.data = obj.thongTin.ngaySinh
             if obj.thongTin.nhan_vien:
                 nv = obj.thongTin.nhan_vien[0] if isinstance(obj.thongTin.nhan_vien, list) else obj.thongTin.nhan_vien
                 form.taiKhoan.data = nv.taiKhoan
@@ -236,15 +240,17 @@ class BenhNhanView(AdminModelView):
         ho_ten = (form.hoTen.data or '').strip()
         sdt = (form.sdt.data or '').strip() or None
         cccd = (form.cccd.data or '').strip() or None
+        ngay_sinh = form.ngaySinh.data
         tk = (form.taiKhoan.data or '').strip()
 
-        # Chặn trùng CCCD hoặc SĐT
         if cccd and db.session.query(ThongTinCaNhan).filter_by(cccd=cccd).first():
             raise Exception('CCCD này đã có hồ sơ bệnh nhân!')
         if sdt and db.session.query(ThongTinCaNhan).filter_by(sdt=sdt).first():
             raise Exception('Số điện thoại này đã có hồ sơ bệnh nhân!')
 
-        tt = ThongTinCaNhan(hoTen=ho_ten[:150], sdt=sdt, cccd=cccd)
+        tt = ThongTinCaNhan(
+            hoTen=ho_ten[:150], sdt=sdt, cccd=cccd, ngaySinh=ngay_sinh
+        )
         db.session.add(tt)
         db.session.flush()
 
@@ -275,6 +281,7 @@ class BenhNhanView(AdminModelView):
                 model.thongTin.hoTen = form.hoTen.data.strip()[:150]
             model.thongTin.sdt = (form.sdt.data or '').strip() or None
             model.thongTin.cccd = (form.cccd.data or '').strip() or None
+            model.thongTin.ngaySinh = form.ngaySinh.data
         db.session.commit()
         return True
 

@@ -4,13 +4,29 @@ from flask import render_template, request, redirect, abort
 from nkapp import app, dao, login ,db
 from flask_login import login_user, logout_user, current_user
 from werkzeug.utils import secure_filename
-from datetime import datetime, date, timedelta
-from nkapp.models import UserRoleEnum, BenhNhan, ThongTinCaNhan
+from nkapp.models import UserRoleEnum , BenhNhan
+from datetime import datetime
+
+
+@login.user_loader
+def get_user(user_id):
+    return dao.get_user_by_id(user_id)
+
+
 @app.route('/')
 def index():
-    dich_vus = dao.load_dich_vu(kw=request.args.get('kw'),page=int(request.args.get('page', 1)))
+    page = int(request.args.get('page', 1))
+    kw = request.args.get('kw')
+    dich_vus = dao.load_dich_vu(kw=kw, page=page)
     page_size = app.config['PAGE_SIZE']
-    return render_template('index.html', dich_vus=dich_vus, pages=math.ceil(dao.count_dich_vu()/page_size))
+    pages = math.ceil(dao.count_dich_vu() / page_size)
+    return render_template(
+        'index.html',
+        dich_vus=dich_vus,
+        pages=pages,
+        page=page,
+        kw=kw or ''
+    )
 
 @app.route('/login', methods=['GET', 'POST'])
 def login_view():
@@ -26,6 +42,7 @@ def login_view():
             else:
                 return redirect('/')
     return render_template('login.html')
+
 @app.route('/logout')
 def logout_view():
     logout_user()
@@ -42,23 +59,12 @@ def dat_lich_view():
         return redirect('/login')
 
     la_nhan_vien = current_user.vaiTro in (
-        UserRoleEnum.NHASI, UserRoleEnum.YTA
+        UserRoleEnum.ADMIN, UserRoleEnum.NHASI, UserRoleEnum.YTA
     )
 
     ds_bac_si = dao.load_bac_si()
     ds_dich_vu = dao.load_dich_vu_list()
     err_msg = ''
-
-    # Lấy ngày xem + phân trang
-    ngay_str = request.args.get('ngay')
-    try:
-        selected_date = datetime.strptime(ngay_str, '%Y-%m-%d').date() if ngay_str else date.today()
-    except ValueError:
-        selected_date = date.today()
-
-    min_date = (date.today() - timedelta(days=3)).isoformat()
-    max_date = (date.today() + timedelta(days=3)).isoformat()
-    page = int(request.args.get('page', 1))
 
     if la_nhan_vien:
         ds_benh_nhan = dao.load_benh_nhan_list(kw=request.args.get('kw'))
@@ -68,7 +74,6 @@ def dat_lich_view():
             benh_nhan_id = request.form.get('benhNhanId')
             ho_ten = request.form.get('hoTenMoi')
             sdt = request.form.get('sdtMoi')
-            cccd = request.form.get('cccdMoi')
             bac_si_id = request.form.get('bacSiId')
             dich_vu_id = request.form.get('dichVuId')
             ngay_hen = request.form.get('ngayHen')
@@ -76,9 +81,10 @@ def dat_lich_view():
 
             if not (bac_si_id and dich_vu_id and ngay_hen and gio_kham):
                 err_msg = 'Vui lòng nhập đầy đủ Bác sĩ, Dịch vụ, Ngày và Giờ khám!'
-            elif not benh_nhan_id and not (ho_ten and (sdt or cccd)):
-                err_msg = 'Vui lòng chọn bệnh nhân có sẵn hoặc nhập Họ tên + SĐT/CCCD!'
+            elif not benh_nhan_id and not (ho_ten and sdt):
+                err_msg = 'Vui lòng chọn bệnh nhân có sẵn hoặc nhập Họ tên + SĐT!'
             else:
+                # 1. Chuẩn hóa và kiểm tra trùng giờ / quá 5 lịch trước khi tạo bệnh nhân
                 gio_chuan = gio_kham[:5]
                 ngay_hen_dt = datetime.strptime(f"{ngay_hen} {gio_chuan}", "%Y-%m-%d %H:%M")
                 ok, loi = dao.kiem_tra_lich_hen(int(bac_si_id), ngay_hen_dt)
@@ -86,26 +92,22 @@ def dat_lich_view():
                 if not ok:
                     err_msg = loi
                 else:
+                    # 2. Lấy bệnh nhân cũ hoặc tạo mới
                     if benh_nhan_id:
                         benh_nhan = db.session.query(BenhNhan).get(int(benh_nhan_id))
                     else:
-                        benh_nhan = dao.tim_benh_nhan(cccd=cccd, sdt=sdt)
-                        if not benh_nhan:
-                            benh_nhan = dao.tao_benh_nhan_moi(
-                                ho_ten=ho_ten, sdt=sdt, cccd=cccd
-                            )
+                        benh_nhan = dao.tao_benh_nhan_moi(ho_ten=ho_ten, sdt=sdt)
 
+                    # 3. Lưu lịch
                     if benh_nhan:
                         ok, loi = dao.add_lich_hen(
                             benh_nhan.id, int(bac_si_id), int(dich_vu_id), ngay_hen, gio_kham
                         )
                         if ok:
-                            return redirect(f"/datLichKham?ngay={selected_date.isoformat()}")
+                            return redirect('/datLichKham')
                         err_msg = loi
 
-        lich_hens = dao.load_lich_hen(current_user, ngay=selected_date, page=page)
-        pages = math.ceil(dao.count_lich_hen(current_user, ngay=selected_date) / app.config['PAGE_SIZE'])
-
+        lich_hens = dao.load_lich_hen(current_user)
         return render_template(
             'datLichKham.html',
             la_nhan_vien=True,
@@ -114,12 +116,7 @@ def dat_lich_view():
             ds_dich_vu=ds_dich_vu,
             lich_hens=lich_hens,
             benh_nhan=None,
-            err_msg=err_msg,
-            selected_date=selected_date.isoformat(),
-            min_date=min_date,
-            max_date=max_date,
-            page=page,
-            pages=pages
+            err_msg=err_msg
         )
 
     else:
@@ -137,12 +134,10 @@ def dat_lich_view():
                     benh_nhan.id, int(bac_si_id), int(dich_vu_id), ngay_hen, gio_kham
                 )
                 if ok:
-                    return redirect(f"/datLichKham?ngay={selected_date.isoformat()}")
+                    return redirect('/datLichKham')
                 err_msg = loi
 
-        lich_hens = dao.load_lich_hen(current_user, ngay=selected_date, page=page)
-        pages = math.ceil(dao.count_lich_hen(current_user, ngay=selected_date) / app.config['PAGE_SIZE'])
-
+        lich_hens = dao.load_lich_hen(current_user)
         return render_template(
             'datLichKham.html',
             la_nhan_vien=False,
@@ -150,70 +145,24 @@ def dat_lich_view():
             ds_bac_si=ds_bac_si,
             ds_dich_vu=ds_dich_vu,
             lich_hens=lich_hens,
-            err_msg=err_msg,
-            selected_date=selected_date.isoformat(),
-            min_date=min_date,
-            max_date=max_date,
-            page=page,
-            pages=pages
+            err_msg=err_msg
         )
+
 @app.route('/xemLichKham')
 def lich_kham_view():
     if not current_user.is_authenticated:
         return redirect('/login')
 
-    ngay_str = request.args.get('ngay')
-    try:
-        selected_date = datetime.strptime(ngay_str, '%Y-%m-%d').date() if ngay_str else date.today()
-    except ValueError:
-        selected_date = date.today()
+    lich_hens = dao.load_lich_hen(current_user)
+    return render_template('lichKham.html', lich_hens=lich_hens)
 
-    min_date = (date.today() - timedelta(days=3)).isoformat()
-    max_date = (date.today() + timedelta(days=3)).isoformat()
-    page = int(request.args.get('page', 1))
 
-    lich_hens = dao.load_lich_hen(current_user, ngay=selected_date, page=page)
-    pages = math.ceil(dao.count_lich_hen(current_user, ngay=selected_date) / app.config['PAGE_SIZE'])
-
-    return render_template(
-        'lichKham.html',
-        lich_hens=lich_hens,
-        selected_date=selected_date.isoformat(),
-        min_date=min_date,
-        max_date=max_date,
-        page=page,
-        pages=pages
-    )
-
-@app.route('/profile', methods=['GET', 'POST'])
+# Trang thông tin cá nhân (nếu bấm vào menu avatar cũng cần có)
+@app.route('/profile')
 def profile_view():
     if not current_user.is_authenticated:
         return redirect('/login')
-
-
-    tt = current_user.thongTin
-    if not tt:
-        tt = ThongTinCaNhan(hoTen=current_user.taiKhoan)
-        db.session.add(tt)
-        db.session.flush()
-        current_user.thongTinCaNhan_id = tt.id
-        db.session.commit()
-
-    bn = dao.get_benh_nhan_by_user(current_user)
-
-    if request.method == 'POST':
-        tt.hoTen = (request.form.get('hoTen') or tt.hoTen).strip()[:150]
-        tt.sdt = (request.form.get('sdt') or '').strip() or None
-        tt.cccd = (request.form.get('cccd') or '').strip() or None
-        tt.email = (request.form.get('email') or '').strip() or None
-        if bn:
-            bn.diaChi = (request.form.get('diaChi') or '').strip() or None
-        db.session.commit()
-        return redirect('/profile')
-
-    return render_template('profile.html', tt=tt, bn=bn)
-
-
+    return render_template('profile.html')
 @app.route('/register', methods=['GET', 'POST'])
 def register_view():
     if request.method == 'POST':
@@ -221,8 +170,6 @@ def register_view():
         username = request.form.get('username')
         password = request.form.get('password')
         confirm = request.form.get('confirm')
-        sdt = request.form.get('sdt')
-        cccd = request.form.get('cccd')
 
         # LẤY FILE ẢNH TỪ FORM
         avatar_file = request.files.get('avatar')
@@ -236,7 +183,7 @@ def register_view():
 
             # Lấy đường dẫn tuyệt đối tới thư mục nkapp/static/uploads
             upload_dir = os.path.join(app.static_folder, 'uploads')
-            os.makedirs(upload_dir, exist_ok=True)
+            os.makedirs(upload_dir, exist_ok=True)  # Đảm bảo thư mục uploads luôn tồn tại
 
             # Lưu file vào đúng thư mục static/uploads
             save_path = os.path.join(upload_dir, filename)
@@ -245,117 +192,50 @@ def register_view():
             # Đường dẫn để hiển thị trên web
             avatar_path = f'/static/uploads/{filename}'
 
-        if dao.add_user(name=name, username=username, password=password,
-                        avatar=avatar_path, sdt=sdt, cccd=cccd):
-            return redirect('/login')
-        return render_template('register.html', err_msg='Tài khoản hoặc CCCD đã tồn tại!')
+        dao.add_user(name=name, username=username, password=password, avatar=avatar_path)
+        return redirect('/login')
 
     return render_template('register.html')
 
+
+@app.route('/settings')
+def settings_view():
+    return render_template('settings.html')
 
 @app.route('/lapPhieuThanhToan', methods=['GET', 'POST'])
 def lap_phieu_thanh_toan_view():
     if not current_user.is_authenticated:
         return redirect('/login')
+
+    # Chặn các vai trò khác, kể cả khi họ tự nhập URL
     if current_user.vaiTro != UserRoleEnum.YTA:
         abort(403)
 
-    ngay_str = request.values.get('ngay')
-    try:
-        selected_date = datetime.strptime(ngay_str, '%Y-%m-%d').date() if ngay_str else date.today()
-    except ValueError:
-        selected_date = date.today()
-
-    min_date = (date.today() - timedelta(days=3)).isoformat()
-    max_date = (date.today() + timedelta(days=3)).isoformat()
-    page = int(request.args.get('page', 1))
-
     if request.method == 'POST':
-        action = request.form.get('action')
-
-        if action == 'tao_phieu_kham':
-            bn_id = request.form.get('benhNhanId', type=int)
-            nv_id = request.form.get('nhanVienId', type=int)
-            if bn_id and nv_id:
-                dao.tao_phieu_kham(bn_id, nv_id)
-            return redirect(f"/lapPhieuThanhToan?ngay={selected_date.isoformat()}")
-
         phieu_kham_id = request.form.get('phieuKhamId', type=int)
+
         if phieu_kham_id:
             dao.tao_hoa_don(phieu_kham_id)
-        return redirect(f"/lapPhieuThanhToan?ngay={selected_date.isoformat()}")
+
+        return redirect('/lapPhieuThanhToan')
 
     phieu_chua_lap = []
-    for phieu in dao.load_phieu_chua_lap_hoa_don(ngay=selected_date, page=page):
-        tien_kham, tien_thuoc, tien_vat, tong = dao.tinh_tien(phieu)
+    for phieu in dao.load_phieu_chua_lap_hoa_don():
+        tien_kham, tien_thuoc = dao.tinh_tien_phieu_kham(phieu)
         phieu_chua_lap.append({
             'phieu': phieu,
             'tien_kham': tien_kham,
             'tien_thuoc': tien_thuoc,
-            'tien_vat': tien_vat,
-            'tong_tien': tong
+            'tong_tien': tien_kham + tien_thuoc
         })
 
-    pages = math.ceil(
-        dao.count_phieu_chua_lap_hoa_don(ngay=selected_date) / app.config['PAGE_SIZE']
-    )
+    hoa_dons = dao.load_hoa_don()
 
     return render_template(
         'lapPhieuThanhToan.html',
         phieu_chua_lap=phieu_chua_lap,
-        hoa_dons=dao.load_hoa_don(),
-        ds_benh_nhan=dao.load_benh_nhan_list(),
-        ds_bac_si=dao.load_bac_si(),
-        selected_date=selected_date.isoformat(),
-        min_date=min_date,
-        max_date=max_date,
-        page=page,
-        pages=pages
+        hoa_dons=hoa_dons
     )
-
-
-@app.route('/khamBenh', methods=['GET', 'POST'])
-def kham_benh_view():
-    if not current_user.is_authenticated:
-        return redirect('/login')
-    if current_user.vaiTro != UserRoleEnum.NHASI:
-        abort(403)
-
-    if request.method == 'POST':
-        phieu_kham_id = request.form.get('phieuKhamId', type=int)
-        trieu_chung = request.form.get('trieuChung')
-        du_doan = request.form.get('duDoan')
-        dich_vu_id = request.form.get('dichVuId', type=int)
-        thuoc_id = request.form.get('thuocId', type=int)
-        so_luong = request.form.get('soLuong', type=int)
-
-        if phieu_kham_id:
-            dao.cap_nhat_kham_benh(
-                phieu_kham_id, trieu_chung, du_doan,
-                dich_vu_id=dich_vu_id, thuoc_id=thuoc_id, so_luong=so_luong
-            )
-        return redirect('/khamBenh')
-
-    return render_template(
-        'khamBenh.html',
-        phieu_khams=dao.load_phieu_kham_chua_hoa_don(),
-        ds_dich_vu=dao.load_dich_vu_list(),
-        ds_thuoc=dao.load_thuoc_list()
-    )
-
-
-@app.route('/tiepNhan/<int:lich_id>', methods=['POST'])
-def tiep_nhan_view(lich_id):
-    if not current_user.is_authenticated:
-        return redirect('/login')
-
-    if current_user.vaiTro != UserRoleEnum.YTA:
-        abort(403)
-
-    phieu = dao.tiep_nhan_lich_hen(lich_id)
-    # Y tá tiếp nhận xong thì quay lại danh sách lịch để tiếp tục làm việc
-    return redirect('/xemLichKham')
-
 
 if __name__ == '__main__':
     with app.app_context():

@@ -130,14 +130,13 @@ def tiep_nhan_lich_hen(lich_hen_id):
             loaiDichVu_id=lh.loaiDichVu_id
         ))
 
-    # Xóa lịch hẹn sau khi tiếp nhận -> không bấm trùng được
+
     db.session.delete(lh)
     db.session.commit()
     return pk
 
-# ==========================================
-# TÀI KHOẢN / NGƯỜI DÙNG
-# ==========================================
+def get_user_by_id(user_id):
+    return db.session.query(NhanVien).filter(NhanVien.id == user_id).first()
 def authenticate(username, password):
     password = str(hashlib.md5(password.strip().encode('utf-8')).hexdigest())
     return db.session.query(NhanVien).filter(
